@@ -250,6 +250,25 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
   }
+  /* iOS Safari native date input can report a content width larger than its grid cell.
+     The visible border belongs to a constrained wrapper; the native control has no horizontal padding. */
+  .date-shell {
+    display: flex; align-items: center; width: 100%; max-width: 100%; min-width: 0;
+    min-height: 46px; padding: 0 12px; border: 1px solid var(--line);
+    border-radius: 12px; background: var(--surface); overflow: hidden;
+    box-sizing: border-box;
+  }
+  .date-shell input[type=date] {
+    -webkit-appearance: none; appearance: none; flex: 1 1 0%; display: block;
+    width: 0 !important; min-width: 0 !important; max-width: 100%; min-inline-size: 0 !important;
+    min-height: 44px; margin: 0; padding: 0 !important; border: 0 !important;
+    border-radius: 0; background: transparent; box-shadow: none !important; outline: none;
+    text-align: left; box-sizing: border-box;
+  }
+  .date-shell input[type=date]::-webkit-date-and-time-value {
+    text-align: left; min-height: 1.2em; margin: 0;
+  }
+  .date-shell:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(117,99,158,.12); }
 </style>
 </head>
 <body>
@@ -346,7 +365,7 @@
       <div class="weight-input-row">
         <div class="weight-field" id="date-field">
           <label>日期</label>
-          <input type="date" id="date-input" style="font-size:15px;font-weight:600;">
+          <div class="date-shell"><input type="date" id="date-input" style="font-size:15px;font-weight:600;"></div>
         </div>
         <div class="weight-field" id="weight-field-main">
           <label>空腹体重</label>
@@ -396,6 +415,17 @@
       </div>
     </div>
 
+    <div class="week-card">
+      <h2>每周小结</h2>
+      <div class="week-nav">
+        <button class="week-nav-btn" onclick="weekOffset++; renderWeeklySummary()">◀</button>
+        <div class="week-nav-label" id="week-nav-label"></div>
+        <button class="week-nav-btn" onclick="if(weekOffset>0){weekOffset--; renderWeeklySummary()}">▶</button>
+      </div>
+      <div class="week-stats" id="week-stats"></div>
+      <div class="week-note" id="week-note" style="display:none"></div>
+    </div>
+
     <div class="chart-grid">
       <div class="chart-card">
         <h2>体重趋势</h2>
@@ -410,17 +440,6 @@
           <div class="legend-item"><div class="legend-dot" style="background:#aebfc9"></div>两者皆有</div>
         </div>
       </div>
-    </div>
-
-    <div class="week-card">
-      <h2>每周小结</h2>
-      <div class="week-nav">
-        <button class="week-nav-btn" onclick="weekOffset++; renderWeeklySummary()">◀</button>
-        <div class="week-nav-label" id="week-nav-label"></div>
-        <button class="week-nav-btn" onclick="if(weekOffset>0){weekOffset--; renderWeeklySummary()}">▶</button>
-      </div>
-      <div class="week-stats" id="week-stats"></div>
-      <div class="week-note" id="week-note" style="display:none"></div>
     </div>
 
     <div class="log-card" style="margin-bottom:20px">
@@ -468,7 +487,7 @@
     <p class="modal-tip">上一阶段会存成 🏆 里程碑，累计减重和总天数都会保留，新阶段从下面的起点重新计算。</p>
     <div class="field"><label>新目标体重 (斤)</label><input type="number" inputmode="decimal" id="np-goal" step="0.5" placeholder="例如 100"></div>
     <div class="field"><label>新阶段起点体重 (斤)</label><input type="number" inputmode="decimal" id="np-start" step="0.1"></div>
-    <div class="field"><label>新阶段开始日期</label><input type="date" id="np-date"></div>
+    <div class="field"><label>新阶段开始日期</label><div class="date-shell"><input type="date" id="np-date"></div></div>
     <div class="modal-btns">
       <button class="btn-cancel" onclick="closePhase()">取消</button>
       <button class="btn-primary" onclick="doStartPhase()">开始</button>
@@ -484,7 +503,7 @@
     <div class="field"><label>目标体重 (斤)</label><input type="number" inputmode="decimal" id="s-goal" step="0.5"></div>
     <div class="field"><label>身高 (cm)</label><input type="number" inputmode="decimal" id="s-height" step="1"></div>
     <div class="field"><label>药膏名称</label><input type="text" id="s-patch-name"></div>
-    <div class="field"><label>本阶段开始日期</label><input type="date" id="s-phase-start"></div>
+    <div class="field"><label>本阶段开始日期</label><div class="date-shell"><input type="date" id="s-phase-start"></div></div>
     <div class="field">
       <label>每周打针日</label>
       <select id="s-inject-day">
