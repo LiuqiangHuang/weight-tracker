@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#f7f5f2">
 <title>减肥打卡</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -269,6 +270,15 @@
     text-align: left; min-height: 1.2em; margin: 0;
   }
   .date-shell:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(117,99,158,.12); }
+
+  .cloud-open { display: block; width: 100%; text-align: center; margin-top: 10px; }
+  .cloud-pill { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 8px 14px; font: inherit; font-size: 12px; color: var(--muted); text-align:left; min-height: 34px; cursor: pointer; align-self: flex-start; max-width: 100%; }
+  .cloud-panel { background: var(--soft); padding: 13px; border-radius: 12px; margin: 10px 0 14px; overflow-wrap: anywhere; }
+  .cloud-panel p { margin: 5px 0; font-size: 13px; line-height: 1.55; color: var(--muted); }
+  .cloud-stack { display: flex; flex-direction: column; gap: 8px; }
+  #cloud-modal [hidden] { display: none !important; }
+  #cloud-modal button:disabled { opacity: .5; cursor: not-allowed; }
+  #cloud-modal form { min-width:0; }
 </style>
 </head>
 <body>
@@ -307,6 +317,7 @@
     </div>
     <button class="btn-primary" onclick="doSetup()">开始打卡 →</button>
     <button class="btn-cancel" style="width:100%;margin-top:10px" onclick="openBackup()">📥 从备份恢复</button>
+    <button class="btn-cancel cloud-open" onclick="cloudOpen()">登录并从云端恢复</button>
   </div>
 </div>
 
@@ -320,13 +331,14 @@
   </header>
 
   <div class="main-content">
+    <button class="cloud-pill" id="cloud-summary" onclick="cloudOpen()">云端：仅本机保存</button>
 
     <div id="install-hint" class="hint-banner" style="display:none;background:#eef5ff;color:#1d4ed8;padding-right:36px">
       📲 点 Safari 底部的分享按钮 → 添加到主屏幕。以后从桌面图标打开，全屏像 App，数据也更不容易被清掉。
       <span onclick="dismissHint()" style="position:absolute;top:8px;right:12px;cursor:pointer;font-size:16px">✕</span>
     </div>
 
-    <div id="backup-banner" class="hint-banner" onclick="openBackup()" style="display:none;background:#fff8e1;color:#8a6d00;cursor:pointer">⚠️ 数据只存在这台手机的浏览器里，已超过 7 天没备份，点这里导出备份 →</div>
+    <div id="backup-banner" class="hint-banner" onclick="openBackup()" style="display:none;background:#fff8e1;color:#8a6d00;cursor:pointer">已超过 7 天未导出独立备份，点这里查看备份与恢复 →</div>
 
     <div class="hero">
       <div class="hero-ring">
@@ -518,6 +530,7 @@
       <button class="btn-cancel" onclick="openBulk()">📝 批量补录</button>
       <button class="btn-cancel" onclick="openBackup()">📦 备份恢复</button>
     </div>
+    <button class="btn-cancel cloud-open" id="cloud-settings-label" onclick="cloudOpen()">云端：仅本机保存</button>
     <div class="modal-btns">
       <button class="btn-cancel" onclick="closeSettings()">取消</button>
       <button class="btn-primary" onclick="saveSettings()">保存</button>
@@ -542,7 +555,7 @@
 <div class="modal-overlay" id="backup-modal">
   <div class="modal">
     <h2>📦 备份与恢复</h2>
-    <p class="modal-tip">数据只存在这台手机的浏览器里，定期导出备份可以防止丢失。<span id="last-backup-text"></span></p>
+    <p class="modal-tip">本机记录始终保留。启用私人云端同步后可跨设备访问，仍建议定期导出独立备份。<span id="last-backup-text"></span></p>
     <button class="btn-primary" style="margin:0 0 8px" onclick="exportBackup()">⬇️ 导出备份文件</button>
     <button class="btn-cancel" style="width:100%;margin-bottom:18px" onclick="copyBackup()">📋 复制备份文本</button>
     <div class="field"><label>从备份文件恢复</label><input type="file" id="backup-file" accept=".json,application/json" onchange="importBackupFile(this)"></div>
@@ -555,6 +568,34 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="cloud-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cloud-title">
+    <h2 id="cloud-title">私人云端同步</h2>
+    <div class="cloud-panel" aria-live="polite">
+      <strong id="cloud-status">仅本机保存</strong>
+      <p id="cloud-detail"></p>
+    </div>
+    <form id="cloud-login" onsubmit="cloudLogin(event)">
+      <p class="modal-tip">使用你的私人账号登录。登录本身不会上传本机记录；首次同步需要你确认。</p>
+      <div class="field"><label for="cloud-email">邮箱</label><input id="cloud-email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="cloud-password">密码</label><input id="cloud-password" type="password" autocomplete="current-password" required></div>
+      <button id="cloud-login-btn" class="btn-primary" type="submit">登录</button>
+    </form>
+    <div id="cloud-account" hidden class="cloud-stack">
+      <p class="modal-tip" id="cloud-email-label"></p>
+      <div id="cloud-actions" hidden class="cloud-stack">
+        <p class="modal-tip" id="cloud-counts"></p>
+        <button id="cloud-upload" class="btn-primary" onclick="cloudSelect(true)">保留本机 · 上传云端</button>
+        <button id="cloud-restore" class="btn-cancel" onclick="cloudSelect(false)">保留云端 · 恢复到本机</button>
+        <button class="btn-cancel" onclick="cloudClose();openBackup()">先导出本机备份</button>
+      </div>
+      <button id="cloud-refresh" class="btn-cancel" onclick="cloudSync()">立即同步 / 重试</button>
+      <button id="cloud-logout" class="btn-cancel" onclick="cloudLogout()">退出同步账号</button>
+    </div>
+    <button class="btn-cancel cloud-open" onclick="cloudClose()">关闭</button>
+  </div>
+</div>
+
 <script>
 let cfg = {}, logs = {}, injects = {}, milestones = [];
 let currentUnit = 'jin';
@@ -564,6 +605,7 @@ function save() {
   localStorage.setItem('wl_logs', JSON.stringify(logs));
   localStorage.setItem('wl_injects', JSON.stringify(injects));
   localStorage.setItem('wl_milestones', JSON.stringify(milestones));
+  cloudSchedule();
 }
 function load() {
   try { cfg = JSON.parse(localStorage.getItem('wl_cfg')) || {}; } catch(e){ cfg={}; }
@@ -857,7 +899,10 @@ function importBackupData(text) {
   try { obj=JSON.parse(text); } catch(e) { alert('备份内容无法识别，请确认复制完整或选对文件'); return; }
   if (!obj || !obj.cfg || !obj.cfg.startWeight || !obj.logs) { alert('这不是有效的备份'); return; }
   if (!confirm('导入会覆盖当前所有数据，确定吗？')) return;
-  cfg=obj.cfg; logs=obj.logs||{}; injects=obj.injects||{}; milestones=obj.milestones||[];
+  const imported={version:1,cfg:obj.cfg,logs:obj.logs||{},injects:obj.injects||{},milestones:obj.milestones||[]};
+  if(!cloudValid(imported)) { alert('备份格式错误，请保留原文件并核对内容'); return; }
+  if(cloudUser&&cloudMeta&&!confirm('云端同步已启用。导入后的数据会同步到云端，确定继续？')) return;
+  cfg=imported.cfg; logs=imported.logs; injects=imported.injects; milestones=imported.milestones;
   save(); closeBackup(); showApp();
   alert('恢复成功');
 }
@@ -967,7 +1012,7 @@ function renderHero() {
     : `🗓️ 减肥第 <strong>${totalDays}</strong> 天`;
 
   let msHtml=milestones.length?'<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;justify-content:inherit">'+
-    milestones.map((m,i)=>`<span onclick="showMilestone(${i})" style="background:rgba(255,255,255,0.2);border-radius:8px;padding:3px 8px;font-size:11px;cursor:pointer">🏆 ${m.goalWeight}斤达标</span>`).join('')+
+    milestones.map((m,i)=>`<span onclick="showMilestone(${i})" style="background:rgba(255,255,255,0.2);border-radius:8px;padding:3px 8px;font-size:11px;cursor:pointer">🏆 ${escapeHtml(m.goalWeight)}斤达标</span>`).join('')+
     '</div>':'';
 
   const newBtn = remain<=0
@@ -1085,8 +1130,8 @@ function renderWeeklySummary() {
   const noteEl=document.getElementById('week-note');
   let note='';
   if (loggedCount===0) note='这周还没有记录，没关系，重新开始就好 💪';
-  else if (weightChange!==null&&weightChange<-1) note=`这周减了 ${Math.abs(weightChange)} 斤，状态很好！继续保持 🎉`;
-  else if (weightChange!==null&&weightChange>1) note='这周体重有点上升，别焦虑，调整一下饮食，下周会更好 🌱';
+  else if (weightChange!==null&&weightChange<-1) note=`本周记录显示体重下降 ${Math.abs(weightChange)} 斤。短期体重会因多种因素波动。`;
+  else if (weightChange!==null&&weightChange>1) note='本周记录显示体重有变化。短期波动不代表健康变化。';
   else if (loggedCount>=5) note='这周打卡很积极，坚持记录本身就是一种成功 ✨';
   else note='每天记录体重能帮你更快看清趋势，试试每天早上起来就记 ☀️';
   if (note){noteEl.textContent=note;noteEl.style.display='block';}else noteEl.style.display='none';
@@ -1094,8 +1139,11 @@ function renderWeeklySummary() {
 
 let editingDate=null; let collapsedMonths=new Set();
 
+function escapeHtml(value) {
+  return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function renderHistory() {
-  const all=Object.keys(logs).filter(k=>logs[k].weight).sort().reverse();
+  const all=Object.keys(logs).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&logs[k].weight).sort().reverse();
   const container=document.getElementById('log-list');
   if (!all.length){container.innerHTML='<div class="empty-state">还没有记录，去打第一个卡吧！</div>';return;}
   const allSorted=Object.keys(logs).filter(k=>logs[k].weight).sort();
@@ -1111,13 +1159,13 @@ function renderHistory() {
       days.forEach(d=>{
         const log=logs[d];
         if (d===editingDate){
-          html+=`<tr class="log-edit-row"><td>${formatDateCN(d)}</td><td><input type="number" id="edit-weight" value="${log.weight}" step="0.5" min="60" max="400" style="width:80px"></td><td>—</td><td style="text-align:center"><input type="checkbox" id="edit-patch" ${log.patch?'checked':''} style="width:16px;height:16px;cursor:pointer"></td><td><input type="text" id="edit-note" value="${log.note||''}" style="width:100px"></td><td><button class="save-btn" onclick="saveEdit('${d}')">保存</button><button class="cancel-btn" onclick="cancelEdit()">取消</button></td></tr>`;
+          html+=`<tr class="log-edit-row"><td>${formatDateCN(d)}</td><td><input type="number" id="edit-weight" value="${escapeHtml(log.weight)}" step="0.5" min="60" max="400" style="width:80px"></td><td>—</td><td style="text-align:center"><input type="checkbox" id="edit-patch" ${log.patch?'checked':''} style="width:16px;height:16px;cursor:pointer"></td><td><input type="text" id="edit-note" value="${escapeHtml(log.note||'')}" style="width:100px"></td><td><button class="save-btn" onclick="saveEdit('${d}')">保存</button><button class="cancel-btn" onclick="cancelEdit()">取消</button></td></tr>`;
           return;
         }
         let delta='—'; const idx=allSorted.indexOf(d);
         if(idx>0){const diff=+(log.weight-logs[allSorted[idx-1]].weight).toFixed(1);delta=`<span class="${diff>0?'delta-pos':'delta-neg'}">${diff>0?'+':''}${diff} 斤</span>`;}
         const pb=log.patch?`<span class="badge green">✅ 已贴</span>`:`<span class="badge gray">未贴</span>`;
-        html+=`<tr><td>${formatDateCN(d)}</td><td style="font-weight:700">${log.weight} 斤</td><td>${delta}</td><td>${pb}</td><td style="color:#6e6e73">${log.note||''}</td><td style="white-space:nowrap"><button class="log-action-btn edit" onclick="startEdit('${d}')">改</button><button class="log-action-btn del" onclick="deleteLog('${d}')">删</button></td></tr>`;
+        html+=`<tr><td>${formatDateCN(d)}</td><td style="font-weight:700">${escapeHtml(log.weight)} 斤</td><td>${delta}</td><td>${pb}</td><td style="color:#6e6e73">${escapeHtml(log.note||'')}</td><td style="white-space:nowrap"><button class="log-action-btn edit" onclick="startEdit('${d}')">改</button><button class="log-action-btn del" onclick="deleteLog('${d}')">删</button></td></tr>`;
       });
       html+='</tbody></table>';
     }
@@ -1130,7 +1178,7 @@ function showMilestone(i) {
   const m=milestones[i];
   document.getElementById('ms-title').textContent=m.goalWeight+'斤 达标！';
   const fmt=s=>s?formatDateCN(s):'—';
-  const statItem=(label,val)=>`<div style="background:#f9f9fb;border-radius:12px;padding:12px"><div style="font-size:18px;font-weight:800;color:#1d1d1f">${val}</div><div style="font-size:11px;color:#6e6e73;margin-top:3px">${label}</div></div>`;
+  const statItem=(label,val)=>`<div style="background:#f9f9fb;border-radius:12px;padding:12px"><div style="font-size:18px;font-weight:800;color:#1d1d1f">${escapeHtml(val)}</div><div style="font-size:11px;color:#6e6e73;margin-top:3px">${label}</div></div>`;
   document.getElementById('ms-stats').innerHTML=
     statItem('初始体重',(m.startWeight||'—')+'斤')+statItem('达标体重',(m.achievedWeight||m.goalWeight)+'斤')+
     statItem('本阶段减重','-'+(m.lostInPhase||'—')+'斤')+statItem('用时',(m.daysSpent||'—')+'天')+
@@ -1180,7 +1228,276 @@ function init() {
   });
   if(cfg.startWeight&&cfg.goalWeight) showApp();
 }
+/* ========== 私有云端同步 ========== */
+const CLOUD_URL = 'https://geysukfswmmzbwesnuab.supabase.co';
+const CLOUD_KEY = 'sb_publishable_mD4matEzWDQ5f5YRcJT8zA_xmkMLL6h';
+const CLOUD_META_KEY = 'wl_cloud_meta_v1';
+let cloudClient = null, cloudUser = null, cloudMeta = null, cloudRemote = null;
+let cloudBusy = false, cloudTimer = null, cloudApplying = false, cloudRequested = false;
+let cloudStatus = '仅本机保存', cloudDetail = '', cloudChoice = false;
+const cloudEl = id => document.getElementById(id);
+const cloudObject = x => !!x && typeof x === 'object' && !Array.isArray(x);
+function cloudPayload() {
+  return JSON.parse(JSON.stringify({version:1,cfg,logs,injects,milestones}));
+}
+function cloudCanonical(x) {
+  if (Array.isArray(x)) return '[' + x.map(cloudCanonical).join(',') + ']';
+  if (cloudObject(x)) return '{' + Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+cloudCanonical(x[k])).join(',') + '}';
+  return JSON.stringify(x);
+}
+async function cloudHash(x) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(cloudCanonical(x)));
+  return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+}
+function cloudValid(p) {
+  const date = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const number = n => typeof n === 'number' && Number.isFinite(n);
+  return cloudObject(p) && p.version===1 && cloudObject(p.cfg) && cloudObject(p.logs)
+    && cloudObject(p.injects) && Array.isArray(p.milestones)
+    && number(p.cfg.startWeight) && p.cfg.startWeight>0 && number(p.cfg.goalWeight) && p.cfg.goalWeight>0
+    && number(p.cfg.height) && p.cfg.height>0
+    && Object.entries(p.logs).every(([d,l])=>date(d)&&cloudObject(l)&&(l.weight==null||number(l.weight))
+      && (l.note==null||typeof l.note==='string') && (l.patch==null||typeof l.patch==='boolean'))
+    && Object.entries(p.injects).every(([k,v])=>/^\d{4}-W?\d{1,2}$/.test(k)&&typeof v==='boolean')
+    && p.milestones.every(m=>cloudObject(m)&&['goalWeight','startWeight','achievedWeight','lostInPhase','daysSpent'].every(k=>m[k]==null||number(m[k]))
+      && (m.startDate==null||date(m.startDate))&&(m.achievedDate==null||date(m.achievedDate)));
+}
+function cloudReadMeta(uid) {
+  try {
+    const m=JSON.parse(localStorage.getItem(CLOUD_META_KEY));
+    return m && m.uid===uid && Number.isSafeInteger(m.revision) && m.revision>=0
+      && typeof m.hash==='string' && m.enabled===true ? m : null;
+  } catch(e) { return null; }
+}
+function cloudSetMeta(revision, hash) {
+  if (!cloudUser) throw new Error('未登录');
+  const next={uid:cloudUser.id,revision,hash,enabled:true};
+  localStorage.setItem(CLOUD_META_KEY,JSON.stringify(next));
+  cloudMeta=next;
+}
+function cloudPlan(localHash, remote, remoteHash, meta, localValid) {
+  if (!meta) return 'choose';
+  if (remote && localHash===remoteHash) return 'same';
+  if (!remote) return meta.revision===0 && localValid ? 'push' : 'choose';
+  const localChanged=localHash!==meta.hash;
+  const remoteChanged=remote.revision!==meta.revision || remoteHash!==meta.hash;
+  if (!localValid) return 'choose';
+  if (!remoteChanged && localChanged) return 'push';
+  if (remoteChanged && !localChanged) return 'pull';
+  if (remoteChanged && localChanged) return 'choose';
+  return 'same';
+}
+function cloudSetStatus(status, detail='', choice=false) {
+  cloudStatus=status; cloudDetail=detail; cloudChoice=choice; cloudRender();
+}
+function cloudRender() {
+  const prefix='云端：';
+  for (const id of ['cloud-summary','cloud-settings-label']) {
+    const el=cloudEl(id); if(el) el.textContent=prefix+cloudStatus;
+  }
+  cloudEl('cloud-status').textContent=cloudStatus;
+  cloudEl('cloud-detail').textContent=cloudDetail;
+  cloudEl('cloud-login').hidden=!!cloudUser;
+  cloudEl('cloud-account').hidden=!cloudUser;
+  cloudEl('cloud-email-label').textContent=cloudUser?.email||'';
+  cloudEl('cloud-actions').hidden=!cloudUser || !cloudChoice;
+  cloudEl('cloud-upload').hidden=!cloudValid(cloudPayload());
+  cloudEl('cloud-restore').hidden=!cloudRemote;
+  cloudEl('cloud-counts').textContent=cloudChoice
+    ? '本机 '+Object.keys(logs).length+' 天记录 · 云端 '+(cloudRemote?Object.keys(cloudRemote.payload.logs).length+' 天记录':'暂无数据'):'';
+  cloudEl('cloud-refresh').disabled=cloudBusy;
+  cloudEl('cloud-upload').disabled=cloudBusy;
+  cloudEl('cloud-restore').disabled=cloudBusy;
+  cloudEl('cloud-logout').disabled=cloudBusy;
+  cloudEl('cloud-login-btn').disabled=cloudBusy || !cloudClient;
+}
+function cloudOpen() {
+  closeSettings();
+  cloudEl('cloud-modal').classList.add('open');
+  cloudRender();
+  if (cloudUser) cloudSync();
+}
+function cloudClose() {
+  cloudEl('cloud-modal').classList.remove('open');
+  cloudEl('cloud-password').value='';
+}
+function cloudSchedule(delay=700) {
+  if (cloudApplying || !cloudUser || !cloudMeta || cloudChoice) return;
+  if (cloudBusy) { cloudRequested=true; return; }
+  clearTimeout(cloudTimer);
+  cloudSetStatus('等待同步','新修改已保存到本机。');
+  cloudTimer=setTimeout(()=>cloudSync(),delay);
+}
+async function cloudRead() {
+  const {data,error}=await cloudClient.from('tracker_state').select('revision,payload,updated_at').eq('owner_id',cloudUser.id).maybeSingle();
+  if(error) throw error;
+  if(data && (!Number.isSafeInteger(data.revision)||data.revision<1||!cloudValid(data.payload))) throw new Error('云端记录格式异常');
+  return data;
+}
+function cloudSessionStill(uid) { return cloudUser && cloudUser.id===uid; }
+function cloudEditing() {
+  return editingDate!==null || ['settings-modal','phase-modal','bulk-modal','backup-modal','milestone-modal'].some(id=>cloudEl(id).classList.contains('open'));
+}
+function cloudApply(p) {
+  if(!cloudValid(p)) throw new Error('云端记录格式异常');
+  // 恢复前另存现有数据；存储空间不足时不覆盖。
+  localStorage.setItem('wl_cloud_recovery',buildBackup());
+  const previous=cloudPayload();
+  cloudApplying=true;
+  try {
+    cfg=p.cfg; logs=p.logs; injects=p.injects; milestones=p.milestones;
+    save(); showApp();
+  } catch(e) {
+    cfg=previous.cfg; logs=previous.logs; injects=previous.injects; milestones=previous.milestones;
+    try { save(); } catch(_) {}
+    throw e;
+  } finally { cloudApplying=false; }
+}
+function cloudShowChoice(remote) {
+  cloudRemote=remote;
+  cloudSetStatus(remote?'需要确认同步':'等待首次同步',
+    remote?'本机与云端版本不同，未覆盖任何记录。请先备份，再选择保留哪一份。':'云端目前没有数据。点击上传后，设置、体重记录、备注和打卡信息会保存到你的私人 Supabase 数据库。',true);
+}
+async function cloudPush(payload, hash, revision, uid) {
+  if (!cloudSessionStill(uid) || !cloudValid(payload)) throw new Error('本机数据未准备好');
+  const {data,error}=await cloudClient.rpc('save_tracker_snapshot',{p_expected_revision:revision,p_payload:payload});
+  if(error) throw error;
+  if(!cloudSessionStill(uid)) return;
+  if(data?.status==='conflict') {
+    cloudShowChoice(await cloudRead()); return;
+  }
+  if(data?.status!=='saved'||!Number.isSafeInteger(data.revision)) throw new Error('保存结果无法确认');
+  cloudSetMeta(data.revision,hash);
+  cloudRemote={revision:data.revision,payload,updated_at:data.updated_at};
+  cloudSetStatus('已同步','最近同步：'+new Date(data.updated_at).toLocaleString());
+  if (cloudCanonical(cloudPayload())!==cloudCanonical(payload)) cloudRequested=true;
+}
+async function cloudSync() {
+  if (!cloudClient || !cloudUser) return;
+  if (cloudBusy) { cloudRequested=true; return; }
+  clearTimeout(cloudTimer);
+  cloudBusy=true; cloudRequested=false;
+  const uid=cloudUser.id;
+  cloudSetStatus('正在检查云端…');
+  try {
+    const remote=await cloudRead();
+    if (!cloudSessionStill(uid)) return;
+    cloudRemote=remote;
+    const local=cloudPayload(), hash=await cloudHash(local);
+    const remoteHash=remote?await cloudHash(remote.payload):null;
+    if(!cloudSessionStill(uid)) return;
+    // 若计算期间又修改了记录，下次重新检查而不是使用过时版本。
+    if(cloudCanonical(cloudPayload())!==cloudCanonical(local)) { cloudRequested=true; cloudSetStatus('等待同步'); return; }
+    const plan=cloudPlan(hash,remote,remoteHash,cloudMeta,cloudValid(local));
+    if(plan==='push') await cloudPush(local,hash,remote?.revision||0,uid);
+    else if(plan==='pull') {
+      if(cloudEditing()) { cloudSetStatus('待更新','完成当前编辑后再同步。'); return; }
+      cloudApply(remote.payload); cloudSetMeta(remote.revision,remoteHash);
+      cloudSetStatus('已同步','已同步另一台设备的更新。');
+    } else if(plan==='same') {
+      cloudSetMeta(remote.revision,hash);
+      cloudSetStatus('已同步','最近同步：'+new Date(remote.updated_at).toLocaleString());
+    } else cloudShowChoice(remote);
+  } catch(e) {
+    if(cloudSessionStill(uid)) cloudSetStatus('同步暂停','无法连接或验证云端，本机记录仍然保留。可稍后点击重试。');
+  } finally {
+    cloudBusy=false; cloudRender();
+    if(cloudRequested&&cloudUser&&!cloudChoice) {
+      clearTimeout(cloudTimer); cloudTimer=setTimeout(()=>cloudSync(),700);
+    }
+  }
+}
+async function cloudSelect(useLocal) {
+  if(!cloudUser||cloudBusy||!cloudChoice) return;
+  const remote=cloudRemote, uid=cloudUser.id, local=cloudPayload();
+  if(useLocal&&!cloudValid(local)) return;
+  if(!useLocal&&!remote) return;
+  const message=useLocal
+    ? '将本机设置、体重记录、备注、药膏与打针打卡上传到 Supabase，并启用自动同步。'+(remote?'现有云端数据将替换，但旧版仍留在数据库历史中。':'')
+    : '从云端恢复记录并启用自动同步。本机当前记录会被替换，恢复前将自动暂存一份本机备份。';
+  if(!confirm(message)) return;
+  cloudBusy=true; cloudSetStatus('正在同步…');
+  try {
+    if(useLocal) {
+      const hash=await cloudHash(local);
+      if(!cloudSessionStill(uid)) return;
+      await cloudPush(local,hash,remote?.revision||0,uid);
+    } else {
+      const latest=await cloudRead();
+      if(!cloudSessionStill(uid)) return;
+      if(!latest||latest.revision!==remote.revision) { cloudShowChoice(latest); return; }
+      const hash=await cloudHash(latest.payload);
+      if(!cloudSessionStill(uid)) return;
+      if(cloudCanonical(cloudPayload())!==cloudCanonical(local)) { cloudShowChoice(remote); return; }
+      cloudApply(latest.payload); cloudSetMeta(latest.revision,hash);
+      cloudSetStatus('已同步','已恢复云端记录。');
+    }
+  } catch(e) {
+    if(cloudSessionStill(uid)) cloudSetStatus('同步暂停','未能完成同步。记录仍保留，可重试。');
+  } finally {
+    cloudBusy=false; cloudRender();
+    if(cloudRequested&&cloudUser&&!cloudChoice) cloudSchedule();
+  }
+}
+async function cloudLogin(event) {
+  event.preventDefault();
+  if(!cloudClient||cloudBusy) return;
+  const email=cloudEl('cloud-email').value.trim(),password=cloudEl('cloud-password').value;
+  cloudBusy=true; cloudSetStatus('正在登录…');
+  try {
+    const {data,error}=await cloudClient.auth.signInWithPassword({email,password});
+    if(error||!data.user) throw new Error('登录失败');
+    cloudUser=data.user; cloudMeta=cloudReadMeta(cloudUser.id);
+    cloudSetStatus('已登录','正在读取云端状态。');
+  } catch(e) {
+    cloudSetStatus('登录未成功','请核对邮箱和密码，确认账号已创建，或检查网络。');
+  } finally {
+    cloudEl('cloud-password').value=''; cloudBusy=false; cloudRender();
+  }
+  if(cloudUser) cloudSync();
+}
+async function cloudLogout() {
+  if(!cloudClient||cloudBusy||!cloudUser) return;
+  if(!confirm('退出同步？本机记录会保留，之后的修改暂时仅保存在本机。')) return;
+  cloudBusy=true; clearTimeout(cloudTimer); cloudRender();
+  try {
+    const {error}=await cloudClient.auth.signOut({scope:'local'});
+    if(error) throw error;
+    cloudUser=null; cloudMeta=null; cloudRemote=null;
+    cloudSetStatus('仅本机保存','已退出云端登录。');
+  } catch(e) {
+    cloudSetStatus('退出未完成','请检查网络后重试。');
+  } finally { cloudBusy=false; cloudRender(); }
+}
+function cloudInit() {
+  cloudRender();
+  if(!window.supabase?.createClient || !window.crypto?.subtle) {
+    cloudSetStatus('仅本机保存','同步组件暂时不可用，请联网后刷新页面。'); return;
+  }
+  try {
+    cloudClient=window.supabase.createClient(CLOUD_URL,CLOUD_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    cloudRender();
+    cloudClient.auth.onAuthStateChange((event,session)=>{
+      const user=session?.user||null;
+      const old=cloudUser?.id||null;
+      cloudUser=user;
+      if(old!==(user?.id||null)) {
+        cloudMeta=user?cloudReadMeta(user.id):null; cloudRemote=null;
+        clearTimeout(cloudTimer);
+        cloudSetStatus(user?'正在检查云端…':'仅本机保存');
+        if(user&&!cloudBusy) setTimeout(()=>cloudSync(),0);
+      }
+    });
+    window.addEventListener('online',()=>cloudSync());
+    window.addEventListener('focus',()=>{if(cloudUser)cloudSync();});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudUser)cloudSync();});
+    setInterval(()=>{if(!document.hidden&&cloudUser&&!cloudBusy&&!cloudChoice)cloudSync();},45000);
+  } catch(e) { cloudSetStatus('仅本机保存','同步组件暂时无法启动。'); }
+}
+
 init();
+// The deferred Supabase script finishes before DOMContentLoaded.
+window.addEventListener('DOMContentLoaded',cloudInit,{once:true});
 </script>
 </body>
 </html>
