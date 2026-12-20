@@ -934,7 +934,7 @@ function dismissHint() {
   try { localStorage.setItem('wl_hintDismissed','1'); } catch(e){}
   document.getElementById('install-hint').style.display='none';
 }
-// 用画布生成主屏幕图标（蓝紫渐变 + 💪），添加到主屏幕时 iOS 会读取
+// 用画布生成主屏幕图标（莫兰迪紫渐变 + 白色爱心 🤍），添加到主屏幕时 iOS 会读取
 function setupAppIcon() {
   try {
     const c=document.createElement('canvas'); c.width=180; c.height=180;
@@ -944,7 +944,7 @@ function setupAppIcon() {
     x.fillStyle=g; x.fillRect(0,0,180,180);
     x.font='100px "Apple Color Emoji", sans-serif';
     x.textAlign='center'; x.textBaseline='middle';
-    x.fillText('💪',90,98);
+    x.fillText('🤍',90,94);
     const url=c.toDataURL('image/png');
     let l=document.querySelector('link[rel="apple-touch-icon"]');
     if (!l) { l=document.createElement('link'); l.rel='apple-touch-icon'; document.head.appendChild(l); }
