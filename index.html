@@ -2,64 +2,44 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="减肥打卡">
+<meta name="theme-color" content="#007aff">
 <title>减肥打卡</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
-    background: #f5f5f7;
-    color: #1d1d1f;
-    min-height: 100vh;
+    background: #f5f5f7; color: #1d1d1f; min-height: 100vh;
+    padding-bottom: env(safe-area-inset-bottom);
   }
-
-  #setup-screen {
-    display: flex; align-items: center; justify-content: center;
-    min-height: 100vh; padding: 24px;
-  }
-  .setup-card {
-    background: #fff; border-radius: 24px; padding: 48px 40px;
-    max-width: 420px; width: 100%;
-    box-shadow: 0 4px 40px rgba(0,0,0,0.08); text-align: center;
-  }
+  #setup-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+  .setup-card { background: #fff; border-radius: 24px; padding: 48px 40px; max-width: 420px; width: 100%; box-shadow: 0 4px 40px rgba(0,0,0,0.08); text-align: center; }
   .setup-card .emoji { font-size: 56px; margin-bottom: 16px; }
   .setup-card h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
   .setup-card p { color: #6e6e73; font-size: 15px; margin-bottom: 36px; line-height: 1.5; }
   .setup-row { display: flex; gap: 12px; margin-bottom: 16px; }
   .setup-row .field { flex: 1; }
   .field label { display: block; font-size: 12px; font-weight: 600; color: #6e6e73; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; text-align: left; }
-  .field input, .field select {
-    width: 100%; border: 1.5px solid #e0e0e5; border-radius: 12px;
-    padding: 12px 16px; font-size: 17px; font-weight: 500; outline: none;
-    transition: border-color 0.2s; background: white;
-  }
+  .field input, .field select { width: 100%; border: 1.5px solid #e0e0e5; border-radius: 12px; padding: 12px 16px; font-size: 17px; font-weight: 500; outline: none; transition: border-color 0.2s; background: white; }
   .field input:focus, .field select:focus { border-color: #007aff; }
-  .btn-primary {
-    width: 100%; background: #007aff; color: #fff; border: none;
-    border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 600;
-    cursor: pointer; margin-top: 8px; transition: background 0.2s, transform 0.1s;
-  }
+  .btn-primary { width: 100%; background: #007aff; color: #fff; border: none; border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 600; cursor: pointer; margin-top: 8px; transition: background 0.2s, transform 0.1s; }
   .btn-primary:hover { background: #0066d6; }
   .btn-primary:active { transform: scale(0.98); }
-
   #app-screen { display: none; }
-  header {
-    background: rgba(255,255,255,0.85); backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(0,0,0,0.06);
-    padding: 16px 24px; position: sticky; top: 0; z-index: 100;
-    display: flex; align-items: center; justify-content: space-between;
-  }
+  header { background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(0,0,0,0.06); padding: 16px 24px; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; }
   header h1 { font-size: 20px; font-weight: 700; }
   .header-meta { font-size: 13px; color: #6e6e73; }
   .main-content { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
 
-  .hero {
-    background: linear-gradient(135deg, #007aff 0%, #5856d6 100%);
-    border-radius: 24px; padding: 28px; color: white;
-    margin-bottom: 20px; display: flex; align-items: center; gap: 28px;
-  }
+  .hint-banner { border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; font-weight: 600; line-height: 1.6; position: relative; }
+
+  .hero { background: linear-gradient(135deg, #007aff 0%, #5856d6 100%); border-radius: 24px; padding: 28px; color: white; margin-bottom: 20px; display: flex; align-items: center; gap: 28px; }
   .hero-ring { position: relative; width: 110px; height: 110px; flex-shrink: 0; }
   .hero-ring svg { width: 110px; height: 110px; transform: rotate(-90deg); }
   .hero-ring .ring-bg { fill: none; stroke: rgba(255,255,255,0.2); stroke-width: 8; }
@@ -67,100 +47,42 @@
   .hero-ring .center-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
   .hero-ring .pct { font-size: 22px; font-weight: 800; color: white; line-height: 1; }
   .hero-ring .pct-label { font-size: 10px; color: rgba(255,255,255,0.75); font-weight: 500; }
-  .hero-stats { flex: 1; display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+  .hero-stats { flex: 1; display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; align-items: start; }
   .hero-stat .val { font-size: 26px; font-weight: 800; line-height: 1; }
   .hero-stat .label { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 4px; }
+  .hero-stat .sub { font-size: 11px; color: rgba(255,255,255,0.9); margin-top: 3px; font-weight: 600; }
   .hero-streak { font-size: 13px; color: rgba(255,255,255,0.85); margin-top: 12px; }
 
-  .today-card {
-    background: white; border-radius: 20px; padding: 24px;
-    margin-bottom: 20px; box-shadow: 0 2px 16px rgba(0,0,0,0.06);
-  }
-  .today-card h2 { font-size: 17px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  .today-card { background: white; border-radius: 20px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 16px rgba(0,0,0,0.06); }
+  .today-card h2 { font-size: 17px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
   .today-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .check-item {
-    border: 1.5px solid #e0e0e5; border-radius: 16px; padding: 16px;
-    text-align: center; cursor: pointer; transition: all 0.2s; user-select: none;
-  }
+  .check-item { border: 1.5px solid #e0e0e5; border-radius: 16px; padding: 16px; text-align: center; cursor: pointer; transition: all 0.2s; user-select: none; }
   .check-item:hover { border-color: #007aff; background: #f0f6ff; }
   .check-item.done { background: #e8f5e9; border-color: #34c759; }
   .check-item .icon { font-size: 28px; margin-bottom: 6px; }
   .check-item .name { font-size: 13px; font-weight: 600; color: #1d1d1f; }
   .check-item .status { font-size: 11px; color: #6e6e73; margin-top: 2px; }
   .check-item.done .status { color: #34c759; font-weight: 600; }
-
-  .weight-input-row {
-    display: flex; gap: 10px; margin-top: 16px; padding-top: 16px;
-    border-top: 1px solid #f0f0f5; align-items: flex-end; flex-wrap: wrap;
-  }
+  .weight-input-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
   .weight-field { flex: 1; min-width: 80px; }
   .weight-field label { display: block; font-size: 12px; font-weight: 600; color: #6e6e73; margin-bottom: 6px; }
-  .weight-field input {
-    width: 100%; border: 1.5px solid #e0e0e5; border-radius: 12px;
-    padding: 11px 14px; font-size: 18px; font-weight: 600; outline: none;
-    transition: border-color 0.2s;
-  }
+  .weight-field input { width: 100%; border: 1.5px solid #e0e0e5; border-radius: 12px; padding: 11px 14px; font-size: 18px; font-weight: 600; outline: none; transition: border-color 0.2s; }
   .weight-field input:focus { border-color: #007aff; }
   .note-field { flex: 2; }
-  .btn-log {
-    background: #007aff; color: white; border: none; border-radius: 12px;
-    padding: 11px 20px; font-size: 15px; font-weight: 600; cursor: pointer;
-    white-space: nowrap; transition: background 0.2s; align-self: flex-end; height: 44px;
-  }
+  .btn-log { background: #007aff; color: white; border: none; border-radius: 12px; padding: 11px 20px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background 0.2s; align-self: flex-end; height: 44px; }
   .btn-log:hover { background: #0066d6; }
-
   .unit-toggle-wrap { display: flex; gap: 6px; align-items: center; }
   .unit-toggle-wrap input { flex: 1; min-width: 0; }
-  .unit-btn {
-    flex-shrink: 0; width: 44px; height: 44px;
-    border: 1.5px solid #e0e0e5; border-radius: 12px;
-    background: white; font-size: 13px; font-weight: 700;
-    color: #6e6e73; cursor: pointer; transition: all 0.15s;
-    display: flex; align-items: center; justify-content: center;
-  }
+  .unit-btn { flex-shrink: 0; width: 44px; height: 44px; border: 1.5px solid #e0e0e5; border-radius: 12px; background: white; font-size: 13px; font-weight: 700; color: #6e6e73; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; }
   .unit-btn.active { background: #007aff; border-color: #007aff; color: white; }
-
-  .bmi-card {
-    background: white; border-radius: 20px; padding: 24px;
-    margin-bottom: 20px; box-shadow: 0 2px 16px rgba(0,0,0,0.06);
-  }
-  .bmi-card h2 { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+  .bmi-card { background: white; border-radius: 20px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 16px rgba(0,0,0,0.06); }
+  .bmi-card h2 { font-size: 15px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; }
   .bmi-bar-wrap { position: relative; margin-bottom: 28px; }
-  .bmi-bar {
-    height: 14px; border-radius: 7px; width: 100%;
-    background: linear-gradient(to right,
-      #60a5fa 0%, #60a5fa 18%,
-      #34c759 18%, #34c759 54%,
-      #ff9500 54%, #ff9500 76%,
-      #ff3b30 76%, #ff3b30 100%);
-    position: relative;
-  }
-  .bmi-pointer {
-    position: absolute; top: -6px;
-    width: 2px; height: 26px; background: #1d1d1f;
-    border-radius: 2px; transform: translateX(-50%);
-    transition: left 0.8s ease;
-  }
-  .bmi-pointer::after {
-    content: '';
-    position: absolute; top: -6px; left: 50%;
-    transform: translateX(-50%);
-    width: 10px; height: 10px;
-    background: #1d1d1f; border-radius: 50%;
-    border: 2px solid white;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
-  }
-  .bmi-value-label {
-    position: absolute; top: -28px;
-    transform: translateX(-50%);
-    font-size: 13px; font-weight: 700; color: #1d1d1f;
-    white-space: nowrap;
-    transition: left 0.8s ease;
-  }
-  .bmi-sections {
-    display: grid; grid-template-columns: 18fr 36fr 22fr 24fr;
-    gap: 6px; margin-top: 12px;
-  }
+  .bmi-bar { height: 14px; border-radius: 7px; width: 100%; background: linear-gradient(to right, #60a5fa 0%, #60a5fa 18%, #34c759 18%, #34c759 54%, #ff9500 54%, #ff9500 76%, #ff3b30 76%, #ff3b30 100%); position: relative; }
+  .bmi-pointer { position: absolute; top: -6px; width: 2px; height: 26px; background: #1d1d1f; border-radius: 2px; transform: translateX(-50%); transition: left 0.8s ease; }
+  .bmi-pointer::after { content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 10px; height: 10px; background: #1d1d1f; border-radius: 50%; border: 2px solid white; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+  .bmi-value-label { position: absolute; top: -28px; transform: translateX(-50%); font-size: 13px; font-weight: 700; color: #1d1d1f; white-space: nowrap; transition: left 0.8s ease; }
+  .bmi-sections { display: grid; grid-template-columns: 18fr 36fr 22fr 24fr; gap: 6px; margin-top: 12px; }
   .bmi-section { border-radius: 8px; padding: 8px 10px; text-align: center; }
   .bmi-section .s-label { font-size: 11px; font-weight: 700; }
   .bmi-section .s-range { font-size: 10px; opacity: 0.8; margin-top: 2px; }
@@ -169,18 +91,12 @@
   .bmi-section.overweight { background: #ffedd5; color: #c2410c; }
   .bmi-section.obese { background: #fee2e2; color: #b91c1c; }
   .bmi-section.active-section { outline: 2px solid currentColor; outline-offset: 2px; }
-
   .chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
   .chart-card { background: white; border-radius: 20px; padding: 24px; box-shadow: 0 2px 16px rgba(0,0,0,0.06); }
   .chart-card h2 { font-size: 15px; font-weight: 700; margin-bottom: 16px; color: #1d1d1f; }
   .chart-wrap { position: relative; }
-
   .heatmap-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; margin-top: 8px; }
-  .heatmap-cell {
-    aspect-ratio: 1; border-radius: 5px; background: #f0f0f5;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 9px; cursor: default; transition: transform 0.1s; position: relative;
-  }
+  .heatmap-cell { aspect-ratio: 1; border-radius: 5px; background: #f0f0f5; display: flex; align-items: center; justify-content: center; font-size: 9px; cursor: default; transition: transform 0.1s; position: relative; }
   .heatmap-cell:hover { transform: scale(1.2); z-index: 1; }
   .heatmap-cell.has-weight { background: #bfdbfe; }
   .heatmap-cell.has-patch { background: #bbf7d0; }
@@ -189,7 +105,6 @@
   .heatmap-legend { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
   .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #6e6e73; }
   .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
-
   .log-card { background: white; border-radius: 20px; padding: 24px; box-shadow: 0 2px 16px rgba(0,0,0,0.06); margin-bottom: 20px; }
   .log-card h2 { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
   .log-table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -201,7 +116,6 @@
   .badge.gray { background: #f0f0f5; color: #6e6e73; }
   .delta-pos { color: #ff3b30; font-weight: 600; }
   .delta-neg { color: #34c759; font-weight: 600; }
-
   .week-card { background: white; border-radius: 20px; padding: 24px; box-shadow: 0 2px 16px rgba(0,0,0,0.06); margin-bottom: 20px; }
   .week-card h2 { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
   .week-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
@@ -216,7 +130,6 @@
   .week-stat.highlight-red .ws-val { color: #ff3b30; }
   .week-stat.highlight-blue .ws-val { color: #007aff; }
   .week-note { margin-top: 14px; padding: 12px 16px; background: #f0f6ff; border-radius: 12px; font-size: 13px; color: #007aff; font-weight: 500; line-height: 1.5; }
-
   .log-action-btn { background: none; border: none; cursor: pointer; font-size: 13px; padding: 3px 7px; border-radius: 6px; font-weight: 600; transition: background 0.15s; }
   .log-action-btn.edit { color: #007aff; }
   .log-action-btn.edit:hover { background: #e8f0ff; }
@@ -226,19 +139,20 @@
   .log-edit-row input { border: 1.5px solid #007aff; border-radius: 8px; padding: 5px 10px; font-size: 14px; outline: none; }
   .log-edit-row .save-btn { background: #007aff; color: white; border: none; border-radius: 8px; padding: 5px 12px; font-size: 13px; font-weight: 600; cursor: pointer; margin-right: 4px; }
   .log-edit-row .cancel-btn { background: #f0f0f5; color: #1d1d1f; border: none; border-radius: 8px; padding: 5px 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
-
   .settings-btn { background: none; border: none; cursor: pointer; color: #6e6e73; font-size: 20px; padding: 4px 8px; border-radius: 8px; transition: background 0.2s; }
   .settings-btn:hover { background: #f0f0f5; }
   .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; align-items: center; justify-content: center; padding: 24px; }
   .modal-overlay.open { display: flex; }
-  .modal { background: white; border-radius: 20px; padding: 32px; max-width: 380px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+  .modal { background: white; border-radius: 20px; padding: 32px; max-width: 380px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
   .modal h2 { font-size: 20px; font-weight: 700; margin-bottom: 20px; }
   .modal .field { margin-bottom: 14px; }
   .modal-btns { display: flex; gap: 10px; margin-top: 20px; }
   .btn-cancel { flex: 1; background: #f0f0f5; color: #1d1d1f; border: none; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 600; cursor: pointer; }
   .modal-btns .btn-primary { flex: 1; margin: 0; }
   .empty-state { text-align: center; color: #6e6e73; padding: 24px; font-size: 14px; }
-
+  .txt-area { width: 100%; height: 110px; border: 1.5px solid #e0e0e5; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none; resize: vertical; }
+  .txt-area:focus { border-color: #007aff; }
+  .modal-tip { font-size: 13px; color: #6e6e73; line-height: 1.6; margin-bottom: 14px; }
   @media (max-width: 600px) {
     .chart-grid { grid-template-columns: 1fr; }
     .hero { flex-direction: column; text-align: center; }
@@ -288,6 +202,7 @@
       </select>
     </div>
     <button class="btn-primary" onclick="doSetup()">开始打卡 →</button>
+    <button class="btn-cancel" style="width:100%;margin-top:10px" onclick="openBackup()">📥 从备份恢复</button>
   </div>
 </div>
 
@@ -301,6 +216,13 @@
   </header>
 
   <div class="main-content">
+
+    <div id="install-hint" class="hint-banner" style="display:none;background:#eef5ff;color:#1d4ed8;padding-right:36px">
+      📲 点 Safari 底部的分享按钮 → 添加到主屏幕。以后从桌面图标打开，全屏像 App，数据也更不容易被清掉。
+      <span onclick="dismissHint()" style="position:absolute;top:8px;right:12px;cursor:pointer;font-size:16px">✕</span>
+    </div>
+
+    <div id="backup-banner" class="hint-banner" onclick="openBackup()" style="display:none;background:#fff8e1;color:#8a6d00;cursor:pointer">⚠️ 数据只存在这台手机的浏览器里，已超过 7 天没备份，点这里导出备份 →</div>
 
     <div class="hero">
       <div class="hero-ring">
@@ -322,6 +244,7 @@
           <div class="hero-stat">
             <div class="val" id="stat-lost">—</div>
             <div class="label">本阶段已减 斤</div>
+            <div class="sub" id="stat-lost-sub"></div>
           </div>
           <div class="hero-stat">
             <div class="val" id="stat-remain">—</div>
@@ -329,6 +252,30 @@
           </div>
         </div>
         <div class="hero-streak" id="hero-streak"></div>
+      </div>
+    </div>
+
+    <!-- 记录体重（置顶） -->
+    <div class="today-card">
+      <h2>⚖️ 记录体重 <span id="today-weight-display" style="margin-left:auto;font-size:13px;font-weight:600;color:#c7c7cc">未记录</span></h2>
+      <div class="weight-input-row">
+        <div class="weight-field" id="date-field">
+          <label>日期</label>
+          <input type="date" id="date-input" style="font-size:15px;font-weight:600;">
+        </div>
+        <div class="weight-field" id="weight-field-main">
+          <label>空腹体重</label>
+          <div class="unit-toggle-wrap">
+            <input type="number" inputmode="decimal" id="weight-input" placeholder="0.0" step="0.1" min="1" max="400" style="font-size:18px;font-weight:600;">
+            <button class="unit-btn active" id="btn-jin" onclick="setUnit('jin')">斤</button>
+            <button class="unit-btn" id="btn-kg" onclick="setUnit('kg')">kg</button>
+          </div>
+        </div>
+        <div class="weight-field note-field">
+          <label>备注（可选）</label>
+          <input type="text" id="note-input" placeholder="例如：昨晚外食了">
+        </div>
+        <button class="btn-log" onclick="logWeight()">记录</button>
       </div>
     </div>
 
@@ -345,40 +292,11 @@
           <div class="name">本周打针</div>
           <div class="status" id="inject-status">点击打卡</div>
         </div>
-        <div class="check-item" style="cursor:default;">
-          <div class="icon">📊</div>
-          <div class="name">当前 BMI</div>
-          <div class="status" id="bmi-val" style="font-size:16px;font-weight:700;color:#1d1d1f;">—</div>
-        </div>
-        <div class="check-item" style="cursor:default;">
-          <div class="icon">⚖️</div>
-          <div class="name">今日体重</div>
-          <div class="status" id="today-weight-display" style="font-size:16px;font-weight:700;color:#1d1d1f;">未记录</div>
-        </div>
-      </div>
-      <div class="weight-input-row">
-        <div class="weight-field" id="date-field">
-          <label>日期</label>
-          <input type="date" id="date-input" style="font-size:15px;font-weight:600;" onfocus="this.style.borderColor='#007aff'" onblur="this.style.borderColor='#e0e0e5'">
-        </div>
-        <div class="weight-field" id="weight-field-main">
-          <label>空腹体重</label>
-          <div class="unit-toggle-wrap">
-            <input type="number" id="weight-input" placeholder="0.0" step="0.1" min="1" max="400" style="font-size:18px;font-weight:600;">
-            <button class="unit-btn active" id="btn-jin" onclick="setUnit('jin')">斤</button>
-            <button class="unit-btn" id="btn-kg" onclick="setUnit('kg')">kg</button>
-          </div>
-        </div>
-        <div class="weight-field note-field">
-          <label>备注（可选）</label>
-          <input type="text" id="note-input" placeholder="例如：昨晚外食了">
-        </div>
-        <button class="btn-log" onclick="logWeight()">记录</button>
       </div>
     </div>
 
     <div class="bmi-card">
-      <h2>📏 BMI 指数</h2>
+      <h2>📏 BMI 指数 <span id="bmi-val" style="margin-left:auto;font-size:14px;font-weight:700;color:#1d1d1f">—</span></h2>
       <div class="bmi-bar-wrap">
         <div class="bmi-value-label" id="bmi-value-label" style="left:0%;display:none"></div>
         <div class="bmi-bar">
@@ -426,14 +344,14 @@
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
         <div class="weight-field">
           <label>千焦（kJ）</label>
-          <input type="number" id="conv-kj" placeholder="0" min="0" step="0.1"
+          <input type="number" inputmode="decimal" id="conv-kj" placeholder="0" min="0" step="0.1"
             oninput="document.getElementById('conv-kcal').value = this.value===''?'':(+this.value/4.184).toFixed(1)"
             style="font-size:17px">
         </div>
         <div style="font-size:22px;color:#6e6e73;padding-top:20px">⇄</div>
         <div class="weight-field">
           <label>千卡（kcal）</label>
-          <input type="number" id="conv-kcal" placeholder="0" min="0" step="0.1"
+          <input type="number" inputmode="decimal" id="conv-kcal" placeholder="0" min="0" step="0.1"
             oninput="document.getElementById('conv-kj').value = this.value===''?'':(+this.value*4.184).toFixed(1)"
             style="font-size:17px">
         </div>
@@ -444,7 +362,6 @@
       <h2>📋 历史记录</h2>
       <div id="log-list"><div class="empty-state">还没有记录，去打第一个卡吧！</div></div>
     </div>
-
   </div>
 </div>
 
@@ -459,13 +376,28 @@
   </div>
 </div>
 
+<!-- 开始新阶段弹窗 -->
+<div class="modal-overlay" id="phase-modal">
+  <div class="modal">
+    <h2>🎯 开始新阶段</h2>
+    <p class="modal-tip">上一阶段会存成 🏆 里程碑，累计减重和总天数都会保留，新阶段从下面的起点重新计算。</p>
+    <div class="field"><label>新目标体重 (斤)</label><input type="number" inputmode="decimal" id="np-goal" step="0.5" placeholder="例如 100"></div>
+    <div class="field"><label>新阶段起点体重 (斤)</label><input type="number" inputmode="decimal" id="np-start" step="0.1"></div>
+    <div class="field"><label>新阶段开始日期</label><input type="date" id="np-date"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closePhase()">取消</button>
+      <button class="btn-primary" onclick="doStartPhase()">开始</button>
+    </div>
+  </div>
+</div>
+
 <!-- 设置弹窗 -->
 <div class="modal-overlay" id="settings-modal">
   <div class="modal">
     <h2>⚙️ 设置</h2>
-    <div class="field"><label>初始体重 (斤)</label><input type="number" id="s-start" step="0.5"></div>
-    <div class="field"><label>目标体重 (斤)</label><input type="number" id="s-goal" step="0.5"></div>
-    <div class="field"><label>身高 (cm)</label><input type="number" id="s-height" step="1"></div>
+    <div class="field"><label>初始体重 (斤)</label><input type="number" inputmode="decimal" id="s-start" step="0.5"></div>
+    <div class="field"><label>目标体重 (斤)</label><input type="number" inputmode="decimal" id="s-goal" step="0.5"></div>
+    <div class="field"><label>身高 (cm)</label><input type="number" inputmode="decimal" id="s-height" step="1"></div>
     <div class="field"><label>药膏名称</label><input type="text" id="s-patch-name"></div>
     <div class="field"><label>本阶段开始日期</label><input type="date" id="s-phase-start"></div>
     <div class="field">
@@ -477,10 +409,45 @@
         <option value="0">周日</option>
       </select>
     </div>
+    <button class="btn-cancel" style="width:100%;margin-top:4px;background:#e8f1ff;color:#007aff" onclick="openPhase()">🎯 开始新阶段（达标后设置新目标）</button>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn-cancel" onclick="openBulk()">📝 批量补录</button>
+      <button class="btn-cancel" onclick="openBackup()">📦 备份恢复</button>
+    </div>
     <div class="modal-btns">
       <button class="btn-cancel" onclick="closeSettings()">取消</button>
       <button class="btn-primary" onclick="saveSettings()">保存</button>
     </div>
+  </div>
+</div>
+
+<!-- 批量补录弹窗 -->
+<div class="modal-overlay" id="bulk-modal">
+  <div class="modal">
+    <h2>📝 批量补录体重</h2>
+    <p class="modal-tip" style="line-height:1.7">每行一条：日期 + 体重（默认斤）。例如：<br>9/1 112.5<br>9月2日 112<br>2026-09-03 56kg（kg 会自动换成斤）</p>
+    <textarea class="txt-area" id="bulk-text" placeholder="9/1 112.5&#10;9/2 112"></textarea>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeBulk()">取消</button>
+      <button class="btn-primary" onclick="doBulk()">补录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 备份恢复弹窗 -->
+<div class="modal-overlay" id="backup-modal">
+  <div class="modal">
+    <h2>📦 备份与恢复</h2>
+    <p class="modal-tip">数据只存在这台手机的浏览器里，定期导出备份可以防止丢失。<span id="last-backup-text"></span></p>
+    <button class="btn-primary" style="margin:0 0 8px" onclick="exportBackup()">⬇️ 导出备份文件</button>
+    <button class="btn-cancel" style="width:100%;margin-bottom:18px" onclick="copyBackup()">📋 复制备份文本</button>
+    <div class="field"><label>从备份文件恢复</label><input type="file" id="backup-file" accept=".json,application/json" onchange="importBackupFile(this)"></div>
+    <div class="field">
+      <label>或粘贴备份文本</label>
+      <textarea class="txt-area" id="backup-text" placeholder="把之前复制的备份文本粘贴到这里"></textarea>
+    </div>
+    <button class="btn-primary" style="margin:0 0 8px" onclick="importBackupText()">导入粘贴的文本</button>
+    <button class="btn-cancel" style="width:100%" onclick="closeBackup()">关闭</button>
   </div>
 </div>
 
@@ -503,9 +470,9 @@ function load() {
 
 function setUnit(unit) {
   currentUnit = unit;
-  document.getElementById('btn-jin').classList.toggle('active', unit === 'jin');
-  document.getElementById('btn-kg').classList.toggle('active', unit === 'kg');
-  document.getElementById('weight-input').placeholder = unit === 'kg' ? '0.0 kg' : '0.0';
+  document.getElementById('btn-jin').classList.toggle('active', unit==='jin');
+  document.getElementById('btn-kg').classList.toggle('active', unit==='kg');
+  document.getElementById('weight-input').placeholder = unit==='kg' ? '0.0 kg' : '0.0';
   document.getElementById('weight-input').value = '';
 }
 
@@ -532,35 +499,46 @@ function getDaysBefore(n) {
   }
   return days;
 }
+function latestWeight() {
+  const s = Object.keys(logs).filter(k=>logs[k].weight).sort();
+  return s.length ? logs[s[s.length-1]].weight : cfg.startWeight;
+}
+
+// 补录/记录了更早的日期时，把总起始日期（和无里程碑时的阶段起始日期）往前推
+function adjustStartDates() {
+  const sorted = Object.keys(logs).filter(k=>logs[k].weight).sort();
+  if (!sorted.length) return;
+  const first = sorted[0];
+  if (!cfg.originalStartDate || first < cfg.originalStartDate) cfg.originalStartDate = first;
+  if (!milestones.length && (!cfg.phaseStartDate || first < cfg.phaseStartDate)) cfg.phaseStartDate = first;
+}
 
 function bmiToPercent(bmi) {
-  if (bmi <= 14)   return 0;
-  if (bmi <= 18.5) return (bmi - 14) / (18.5 - 14) * 18;
-  if (bmi <= 24)   return 18 + (bmi - 18.5) / (24 - 18.5) * 36;
-  if (bmi <= 28)   return 54 + (bmi - 24) / (28 - 24) * 22;
-  return Math.min(100, 76 + (bmi - 28) / (35 - 28) * 24);
+  if (bmi<=14) return 0;
+  if (bmi<=18.5) return (bmi-14)/(18.5-14)*18;
+  if (bmi<=24) return 18+(bmi-18.5)/(24-18.5)*36;
+  if (bmi<=28) return 54+(bmi-24)/(28-24)*22;
+  return Math.min(100, 76+(bmi-28)/(35-28)*24);
 }
 function renderBMIBar(bmi) {
-  const pointer = document.getElementById('bmi-pointer');
-  const label = document.getElementById('bmi-value-label');
+  const pointer=document.getElementById('bmi-pointer');
+  const label=document.getElementById('bmi-value-label');
   if (!bmi) { pointer.style.display='none'; label.style.display='none'; return; }
-  const pct = bmiToPercent(bmi);
-  pointer.style.display = 'block'; pointer.style.left = pct + '%';
-  label.style.display = 'block'; label.style.left = pct + '%';
-  label.textContent = bmi;
-  ['bmi-sec-under','bmi-sec-normal','bmi-sec-over','bmi-sec-obese'].forEach(id => {
-    document.getElementById(id).classList.remove('active-section');
-  });
-  if (bmi < 18.5) document.getElementById('bmi-sec-under').classList.add('active-section');
-  else if (bmi < 24) document.getElementById('bmi-sec-normal').classList.add('active-section');
-  else if (bmi < 28) document.getElementById('bmi-sec-over').classList.add('active-section');
+  const pct=bmiToPercent(bmi);
+  pointer.style.display='block'; pointer.style.left=pct+'%';
+  label.style.display='block'; label.style.left=pct+'%';
+  label.textContent=bmi;
+  ['bmi-sec-under','bmi-sec-normal','bmi-sec-over','bmi-sec-obese'].forEach(id=>document.getElementById(id).classList.remove('active-section'));
+  if (bmi<18.5) document.getElementById('bmi-sec-under').classList.add('active-section');
+  else if (bmi<24) document.getElementById('bmi-sec-normal').classList.add('active-section');
+  else if (bmi<28) document.getElementById('bmi-sec-over').classList.add('active-section');
   else document.getElementById('bmi-sec-obese').classList.add('active-section');
 }
 
 function doSetup() {
-  const s = parseFloat(document.getElementById('setup-start').value);
-  const g = parseFloat(document.getElementById('setup-goal').value);
-  const h = parseFloat(document.getElementById('setup-height').value);
+  const s=parseFloat(document.getElementById('setup-start').value);
+  const g=parseFloat(document.getElementById('setup-goal').value);
+  const h=parseFloat(document.getElementById('setup-height').value);
   if (!s||!g||s<=g||s<60||g<60) { alert('请填写正确的初始体重和目标体重（单位：斤，目标应小于初始）'); return; }
   if (!h||h<100) { alert('请填写正确的身高'); return; }
   cfg = {
@@ -574,12 +552,12 @@ function doSetup() {
 }
 
 function openSettings() {
-  document.getElementById('s-start').value = cfg.startWeight;
-  document.getElementById('s-goal').value = cfg.goalWeight;
-  document.getElementById('s-height').value = cfg.height;
-  document.getElementById('s-patch-name').value = cfg.patchName||'药膏';
-  document.getElementById('s-phase-start').value = cfg.phaseStartDate||today();
-  document.getElementById('s-inject-day').value = cfg.injectDay??0;
+  document.getElementById('s-start').value=cfg.startWeight;
+  document.getElementById('s-goal').value=cfg.goalWeight;
+  document.getElementById('s-height').value=cfg.height;
+  document.getElementById('s-patch-name').value=cfg.patchName||'药膏';
+  document.getElementById('s-phase-start').value=cfg.phaseStartDate||today();
+  document.getElementById('s-inject-day').value=cfg.injectDay??0;
   document.getElementById('settings-modal').classList.add('open');
 }
 function closeSettings() { document.getElementById('settings-modal').classList.remove('open'); }
@@ -588,204 +566,368 @@ function saveSettings() {
   const g=parseFloat(document.getElementById('s-goal').value);
   const h=parseFloat(document.getElementById('s-height').value);
   if (!s||!g||s<=g||!h) { alert('请检查输入'); return; }
-  const _sorted = Object.keys(logs).filter(k=>logs[k].weight).sort();
-  const _cur = _sorted.length ? logs[_sorted[_sorted.length-1]].weight : cfg.startWeight;
-  if (cfg.goalWeight && _cur <= cfg.goalWeight && g !== cfg.goalWeight) {
-    const _startDate = cfg.phaseStartDate || (_sorted.length ? _sorted[0] : today());
-    const _days = Math.round((new Date(today()+'T00:00:00') - new Date(_startDate+'T00:00:00')) / 86400000) + 1;
+  const _sorted=Object.keys(logs).filter(k=>logs[k].weight).sort();
+  const _cur=_sorted.length ? logs[_sorted[_sorted.length-1]].weight : cfg.startWeight;
+  if (cfg.goalWeight && _cur<=cfg.goalWeight && g!==cfg.goalWeight) {
+    const _startDate=cfg.phaseStartDate||(_sorted.length?_sorted[0]:today());
+    const _days=Math.round((new Date(today()+'T00:00:00')-new Date(_startDate+'T00:00:00'))/86400000)+1;
     milestones.push({
-      goalWeight: cfg.goalWeight,
-      startWeight: cfg.startWeight,
-      achievedWeight: _cur,
-      startDate: _startDate,
-      achievedDate: today(),
-      daysSpent: _days,
-      lostInPhase: +(cfg.startWeight - _cur).toFixed(1)
+      goalWeight:cfg.goalWeight, startWeight:cfg.startWeight,
+      achievedWeight:_cur, startDate:_startDate,
+      achievedDate:today(), daysSpent:_days,
+      lostInPhase:+(cfg.startWeight-_cur).toFixed(1)
     });
   }
-  const prevOriginalStartDate = cfg.originalStartDate;
+  const prevOriginalStartDate=cfg.originalStartDate;
   cfg.startWeight=s; cfg.goalWeight=g; cfg.height=h;
-  cfg.originalStartDate = sorted.length ? sorted[0] : (cfg.phaseStartDate || today());
-  cfg.originalStartDate = prevOriginalStartDate || cfg.phaseStartDate;
+  cfg.phaseStartDate=document.getElementById('s-phase-start').value||today();
+  cfg.originalStartDate=prevOriginalStartDate||cfg.phaseStartDate;
   cfg.patchName=document.getElementById('s-patch-name').value||'药膏';
   cfg.injectDay=parseInt(document.getElementById('s-inject-day').value);
   save(); closeSettings(); render();
 }
 
+/* ========== 开始新阶段 ========== */
+function openPhase() {
+  closeSettings();
+  const cur=latestWeight();
+  if (!(cur<=cfg.goalWeight)) {
+    alert('当前目标 '+cfg.goalWeight+' 斤还没达成（现在 '+cur+' 斤）。\n如果只是想调整目标，直接在设置里改「目标体重」就行。');
+    return;
+  }
+  document.getElementById('np-goal').value='';
+  document.getElementById('np-start').value=cur;
+  document.getElementById('np-date').value=today();
+  document.getElementById('np-date').max=today();
+  document.getElementById('phase-modal').classList.add('open');
+}
+function closePhase() { document.getElementById('phase-modal').classList.remove('open'); }
+function doStartPhase() {
+  const g=parseFloat(document.getElementById('np-goal').value);
+  const s=parseFloat(document.getElementById('np-start').value);
+  const d=document.getElementById('np-date').value||today();
+  if (!g||!s||g>=s||g<60) { alert('请填写新目标和起点体重，目标要比起点轻（单位：斤）'); return; }
+  const sorted=Object.keys(logs).filter(k=>logs[k].weight).sort();
+  const ph=cfg.phaseStartDate||sorted[0]||today();
+  const reached=sorted.find(k=>k>=ph && logs[k].weight<=cfg.goalWeight);
+  const achievedDate=reached||today();
+  const achievedWeight=reached?logs[reached].weight:latestWeight();
+  const days=Math.max(1,Math.round((new Date(achievedDate+'T00:00:00')-new Date(ph+'T00:00:00'))/86400000)+1);
+  milestones.push({
+    goalWeight:cfg.goalWeight, startWeight:cfg.startWeight,
+    achievedWeight, startDate:ph, achievedDate, daysSpent:days,
+    lostInPhase:+(cfg.startWeight-s).toFixed(1)
+  });
+  cfg.originalStartDate=cfg.originalStartDate||ph;
+  cfg.startWeight=s; cfg.goalWeight=g; cfg.phaseStartDate=d;
+  save(); closePhase(); render();
+}
+
 function logWeight() {
-  let w = parseFloat(document.getElementById('weight-input').value);
-  if (!w || w < 1) { alert('请输入正确的体重'); return; }
-  if (currentUnit === 'kg') w = +(w * 2).toFixed(1);
-  if (w < 60) { alert('体重换算后小于60斤，请检查输入'); return; }
-  const dateVal = document.getElementById('date-input').value;
+  let w=parseFloat(document.getElementById('weight-input').value);
+  if (!w||w<1) { alert('请输入正确的体重'); return; }
+  if (currentUnit==='kg') w=+(w*2).toFixed(1);
+  if (w<60) { alert('体重换算后小于60斤，请检查输入'); return; }
+  const dateVal=document.getElementById('date-input').value;
   if (!dateVal) { alert('请选择日期'); return; }
   if (!logs[dateVal]) logs[dateVal]={};
-  logs[dateVal].weight = w;
-  logs[dateVal].note = document.getElementById('note-input').value||'';
+  logs[dateVal].weight=w;
+  logs[dateVal].note=document.getElementById('note-input').value||'';
   document.getElementById('weight-input').value='';
   document.getElementById('note-input').value='';
-  document.getElementById('date-input').value = today();
+  document.getElementById('date-input').value=today();
+  adjustStartDates();
   save(); render();
 }
 
 function togglePatch() {
-  const t = document.getElementById('date-input').value||today();
+  const t=document.getElementById('date-input').value||today();
   if (!logs[t]) logs[t]={};
-  logs[t].patch = !logs[t].patch;
+  logs[t].patch=!logs[t].patch;
   save(); renderTodayChecks(); renderHeatmap(); renderHistory();
 }
 function toggleInject() {
-  const wk = weekKey();
-  injects[wk] = !injects[wk];
+  const wk=weekKey(); injects[wk]=!injects[wk];
   save(); renderTodayChecks(); renderWeeklySummary();
 }
 function toggleInjectWeek(wk) {
-  injects[wk] = !injects[wk];
-  save();
-  if (wk === weekKey()) renderTodayChecks();
+  injects[wk]=!injects[wk]; save();
+  if (wk===weekKey()) renderTodayChecks();
   renderWeeklySummary();
 }
 
-let weightChart = null;
-
-function render() {
-  renderHeader(); renderHero(); renderTodayChecks();
-  renderWeightChart(); renderHeatmap(); renderWeeklySummary(); renderHistory();
+/* ========== 批量补录 ========== */
+function openBulk() {
+  closeSettings();
+  document.getElementById('bulk-text').value='';
+  document.getElementById('bulk-modal').classList.add('open');
+}
+function closeBulk() { document.getElementById('bulk-modal').classList.remove('open'); }
+function doBulk() {
+  const lines=document.getElementById('bulk-text').value.split('\n');
+  const re=/^\s*(?:(\d{4})\s*[-\/.年]\s*)?(\d{1,2})\s*[-\/.月]\s*(\d{1,2})\s*日?[\s,，:：]+(\d+(?:\.\d+)?)\s*(kg|KG|Kg|公斤|斤)?\s*$/;
+  const t=today();
+  const nowYear=new Date().getFullYear();
+  let ok=0; const bad=[];
+  lines.forEach(line=>{
+    if (!line.trim()) return;
+    const m=line.match(re);
+    if (!m) { bad.push(line.trim()); return; }
+    let y=m[1]?parseInt(m[1]):nowYear;
+    const mo=parseInt(m[2]), d=parseInt(m[3]);
+    let w=parseFloat(m[4]);
+    if (m[5] && /kg|公斤/i.test(m[5])) w=+(w*2).toFixed(1);
+    if (mo<1||mo>12||d<1||d>31||w<60||w>400) { bad.push(line.trim()); return; }
+    const mk=(yy)=>yy+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    let ds=mk(y);
+    if (!m[1] && ds>t) ds=mk(y-1);
+    if (ds>t) { bad.push(line.trim()); return; }
+    if (!logs[ds]) logs[ds]={};
+    logs[ds].weight=w;
+    ok++;
+  });
+  if (ok>0) { adjustStartDates(); save(); closeBulk(); render(); }
+  let msg='成功补录 '+ok+' 条。';
+  if (ok>0) msg+='\n补录后请到设置里核对「初始体重」和「本阶段开始日期」。';
+  if (bad.length) msg+='\n\n以下 '+bad.length+' 行没识别（斤数需 ≥60，kg 请写上 kg）：\n'+bad.slice(0,8).join('\n');
+  alert(msg);
 }
 
+/* ========== 备份与恢复 ========== */
+function buildBackup() {
+  return JSON.stringify({version:1, exportedAt:new Date().toISOString(), cfg, logs, injects, milestones}, null, 2);
+}
+function markBackedUp() {
+  localStorage.setItem('wl_lastBackup', today());
+  renderBackupBanner();
+  updateLastBackupText();
+}
+function updateLastBackupText() {
+  const last=localStorage.getItem('wl_lastBackup');
+  document.getElementById('last-backup-text').textContent = last ? ' 上次备份：'+formatDateCN(last) : ' 还没有备份过。';
+}
+function openBackup() {
+  closeSettings();
+  document.getElementById('backup-text').value='';
+  updateLastBackupText();
+  document.getElementById('backup-modal').classList.add('open');
+}
+function closeBackup() { document.getElementById('backup-modal').classList.remove('open'); }
+async function exportBackup() {
+  if (!cfg.startWeight) { alert('还没有数据可导出'); return; }
+  const text=buildBackup();
+  const fname='减肥打卡备份-'+today()+'.json';
+  // 优先用系统分享面板（桌面 App 模式下也能用，可存到「文件」或发给自己）
+  try {
+    const file=new File([text],fname,{type:'application/json'});
+    if (navigator.canShare && navigator.canShare({files:[file]})) {
+      await navigator.share({files:[file],title:'减肥打卡备份'});
+      markBackedUp();
+      return;
+    }
+  } catch(e) {
+    if (e && e.name==='AbortError') return;
+  }
+  const blob=new Blob([text],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=fname;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  markBackedUp();
+}
+function copyBackup() {
+  if (!cfg.startWeight) { alert('还没有数据可导出'); return; }
+  const txt=buildBackup();
+  const ta=document.getElementById('backup-text');
+  ta.value=txt;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(()=>{ markBackedUp(); alert('已复制，可以粘贴到备忘录保存'); })
+      .catch(()=>{ ta.select(); alert('自动复制失败，请长按文本框全选后手动复制'); });
+  } else {
+    ta.select(); alert('请长按文本框全选后手动复制');
+  }
+}
+function importBackupData(text) {
+  let obj;
+  try { obj=JSON.parse(text); } catch(e) { alert('备份内容无法识别，请确认复制完整或选对文件'); return; }
+  if (!obj || !obj.cfg || !obj.cfg.startWeight || !obj.logs) { alert('这不是有效的备份'); return; }
+  if (!confirm('导入会覆盖当前所有数据，确定吗？')) return;
+  cfg=obj.cfg; logs=obj.logs||{}; injects=obj.injects||{}; milestones=obj.milestones||[];
+  save(); closeBackup(); showApp();
+  alert('恢复成功');
+}
+function importBackupFile(input) {
+  const f=input.files && input.files[0];
+  if (!f) return;
+  const reader=new FileReader();
+  reader.onload=()=>{ importBackupData(reader.result); input.value=''; };
+  reader.readAsText(f);
+}
+function importBackupText() {
+  const txt=document.getElementById('backup-text').value.trim();
+  if (!txt) { alert('请先粘贴备份文本'); return; }
+  importBackupData(txt);
+}
+function renderBackupBanner() {
+  const el=document.getElementById('backup-banner');
+  const n=Object.keys(logs).filter(k=>logs[k].weight).length;
+  const last=localStorage.getItem('wl_lastBackup');
+  let stale=!last;
+  if (last) stale=Math.round((new Date(today()+'T00:00:00')-new Date(last+'T00:00:00'))/86400000)>=7;
+  el.style.display=(n>0&&stale)?'block':'none';
+}
+
+/* ========== 主屏幕 App 相关 ========== */
+function isStandalone() {
+  return window.navigator.standalone===true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+}
+function isIOS() {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+}
+function renderInstallHint() {
+  const el=document.getElementById('install-hint');
+  let dismissed=false;
+  try { dismissed=localStorage.getItem('wl_hintDismissed')==='1'; } catch(e){}
+  el.style.display=(!isStandalone() && isIOS() && !dismissed)?'block':'none';
+}
+function dismissHint() {
+  try { localStorage.setItem('wl_hintDismissed','1'); } catch(e){}
+  document.getElementById('install-hint').style.display='none';
+}
+// 用画布生成主屏幕图标（蓝紫渐变 + 💪），添加到主屏幕时 iOS 会读取
+function setupAppIcon() {
+  try {
+    const c=document.createElement('canvas'); c.width=180; c.height=180;
+    const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,180,180);
+    g.addColorStop(0,'#007aff'); g.addColorStop(1,'#5856d6');
+    x.fillStyle=g; x.fillRect(0,0,180,180);
+    x.font='100px "Apple Color Emoji", sans-serif';
+    x.textAlign='center'; x.textBaseline='middle';
+    x.fillText('💪',90,98);
+    const url=c.toDataURL('image/png');
+    let l=document.querySelector('link[rel="apple-touch-icon"]');
+    if (!l) { l=document.createElement('link'); l.rel='apple-touch-icon'; document.head.appendChild(l); }
+    l.href=url;
+  } catch(e){}
+}
+
+let weightChart=null;
+function render() { renderHeader(); renderHero(); renderTodayChecks(); renderWeightChart(); renderHeatmap(); renderWeeklySummary(); renderHistory(); renderBackupBanner(); renderInstallHint(); }
+
 function renderHeader() {
-  const d = new Date();
-  const wd = ['周日','周一','周二','周三','周四','周五','周六'];
-  document.getElementById('header-date').textContent =
-    d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+wd[d.getDay()];
+  const d=new Date();
+  const wd=['周日','周一','周二','周三','周四','周五','周六'];
+  document.getElementById('header-date').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+wd[d.getDay()];
 }
 
 function renderHero() {
-  const sorted = Object.keys(logs).filter(k=>logs[k].weight).sort();
-  const current = sorted.length ? logs[sorted[sorted.length-1]].weight : cfg.startWeight;
-  const prevLost = milestones.reduce((sum, m) => sum + (m.lostInPhase || 0), 0);
-  const currentPhaseLost = +(cfg.startWeight - current).toFixed(1);
-  const totalLost = +(prevLost + currentPhaseLost).toFixed(1);
-  const remain = +(current - cfg.goalWeight).toFixed(1);
-  const phaseTotal = +(cfg.startWeight - cfg.goalWeight).toFixed(1);
-  const pct = Math.max(0, Math.min(100, phaseTotal > 0 ? Math.round(currentPhaseLost / phaseTotal * 100) : 0));
+  const sorted=Object.keys(logs).filter(k=>logs[k].weight).sort();
+  const current=sorted.length ? logs[sorted[sorted.length-1]].weight : cfg.startWeight;
+  const prevLost=milestones.reduce((sum,m)=>sum+(m.lostInPhase||0),0);
+  const currentPhaseLost=+(cfg.startWeight-current).toFixed(1);
+  const totalLost=+(prevLost+currentPhaseLost).toFixed(1);
+  const remain=+(current-cfg.goalWeight).toFixed(1);
+  const phaseTotal=+(cfg.startWeight-cfg.goalWeight).toFixed(1);
+  const pct=Math.max(0,Math.min(100,phaseTotal>0?Math.round(currentPhaseLost/phaseTotal*100):0));
 
-  document.getElementById('stat-current').textContent = current;
+  document.getElementById('stat-current').textContent=current;
 
-  // 本阶段大字，累计小字
-  const phaseStr = currentPhaseLost > 0 ? '-'+currentPhaseLost : String(currentPhaseLost);
-  const totalStr = totalLost > 0 ? '-'+totalLost : String(totalLost);
-  document.getElementById('stat-lost').innerHTML = phaseStr +
-    (milestones.length ? `<div style="font-size:11px;opacity:0.75;margin-top:2px">累计 ${totalStr}</div>` : '');
+  const phaseStr=currentPhaseLost>0?'-'+currentPhaseLost:String(currentPhaseLost);
+  const totalStr=totalLost>0?'-'+totalLost:String(totalLost);
+  document.getElementById('stat-lost').textContent=phaseStr;
+  document.getElementById('stat-lost-sub').textContent=milestones.length?('累计 '+totalStr+' 斤'):'';
 
-  if (remain > 0) {
-    document.getElementById('stat-remain').textContent = remain;
-    document.getElementById('remain-label').textContent = '距目标 斤（'+pct+'%）';
+  if (remain>0) {
+    document.getElementById('stat-remain').textContent=remain;
+    document.getElementById('remain-label').textContent='距目标 斤（'+pct+'%）';
   } else {
-    document.getElementById('stat-remain').textContent = '✅达标';
-    document.getElementById('remain-label').textContent = '距目标';
+    document.getElementById('stat-remain').textContent='✅达标';
+    document.getElementById('remain-label').textContent='距目标';
   }
 
-  document.getElementById('ring-pct').textContent = pct+'%';
-  const circ = 2*Math.PI*46;
-  document.getElementById('ring-fill').style.strokeDasharray = circ;
-  document.getElementById('ring-fill').style.strokeDashoffset = circ*(1-pct/100);
+  document.getElementById('ring-pct').textContent=pct+'%';
+  const circ=2*Math.PI*46;
+  document.getElementById('ring-fill').style.strokeDasharray=circ;
+  document.getElementById('ring-fill').style.strokeDashoffset=circ*(1-pct/100);
 
-  // 天数从原始起始日期算，永不重置
-  const startDate = cfg.originalStartDate || cfg.phaseStartDate || (sorted.length ? sorted[0] : today());
-  const first = new Date(startDate+'T00:00:00');
-  const now = new Date(today()+'T00:00:00');
-  const daysSince = Math.round((now-first)/86400000)+1;
+  const now=new Date(today()+'T00:00:00');
+  const origDate=cfg.originalStartDate||cfg.phaseStartDate||(sorted.length?sorted[0]:today());
+  const totalDays=Math.round((now-new Date(origDate+'T00:00:00'))/86400000)+1;
+  const phaseDate=cfg.phaseStartDate||origDate;
+  const phaseDays=Math.round((now-new Date(phaseDate+'T00:00:00'))/86400000)+1;
 
-  let msHtml = milestones.length ? '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">' +
-    milestones.map((m,i)=>`<span onclick="showMilestone(${i})" style="background:rgba(255,255,255,0.2);border-radius:8px;padding:3px 8px;font-size:11px;cursor:pointer">🏆 ${m.goalWeight}斤达标</span>`).join('') +
-    '</div>' : '';
-    const phaseStartDate = cfg.phaseStartDate || startDate;
-  const phaseDays = Math.round((now - new Date(phaseStartDate+'T00:00:00')) / 86400000) + 1;
-  const dayStr = phaseDays !== daysSince
-    ? `🗓️ 总第 <strong>${daysSince}</strong> 天 · 本阶段第 <strong>${phaseDays}</strong> 天`
-    : `🗓️ 减肥第 <strong>${daysSince}</strong> 天`;
-  document.getElementById('hero-streak').innerHTML = dayStr + msHtml;
+  const dayStr=phaseDays!==totalDays
+    ? `🗓️ 总第 <strong>${totalDays}</strong> 天 · 本阶段第 <strong>${phaseDays}</strong> 天`
+    : `🗓️ 减肥第 <strong>${totalDays}</strong> 天`;
 
-  let bmiVal = null;
-  if (cfg.height && current) {
-    const h = cfg.height/100;
-    bmiVal = +(current/2/(h*h)).toFixed(1);
-    const bmiLabel = bmiVal<18.5?'偏轻':bmiVal<24?'正常':bmiVal<28?'超重':'肥胖';
-    document.getElementById('bmi-val').textContent = bmiVal+' '+bmiLabel;
+  let msHtml=milestones.length?'<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;justify-content:inherit">'+
+    milestones.map((m,i)=>`<span onclick="showMilestone(${i})" style="background:rgba(255,255,255,0.2);border-radius:8px;padding:3px 8px;font-size:11px;cursor:pointer">🏆 ${m.goalWeight}斤达标</span>`).join('')+
+    '</div>':'';
+
+  const newBtn = remain<=0
+    ? '<div style="margin-top:10px"><button onclick="openPhase()" style="background:white;color:#007aff;border:none;border-radius:10px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer">🎯 设置新目标</button></div>'
+    : '';
+
+  document.getElementById('hero-streak').innerHTML=dayStr+msHtml+newBtn;
+
+  let bmiVal=null;
+  if (cfg.height&&current) {
+    const h=cfg.height/100;
+    bmiVal=+(current/2/(h*h)).toFixed(1);
+    const bmiLabel=bmiVal<18.5?'偏轻':bmiVal<24?'正常':bmiVal<28?'超重':'肥胖';
+    document.getElementById('bmi-val').textContent=bmiVal+' '+bmiLabel;
   }
   renderBMIBar(bmiVal);
 }
 
 function renderTodayChecks() {
-  const t = document.getElementById('date-input').value||today();
-  const tl = logs[t]||{};
-  const wk = weekKey();
+  const t=document.getElementById('date-input').value||today();
+  const tl=logs[t]||{};
+  const wk=weekKey();
   document.getElementById('patch-item').classList.toggle('done',!!tl.patch);
-  document.getElementById('patch-status').textContent = tl.patch?'✅ 已贴':'点击打卡';
-  document.getElementById('patch-name-display').textContent = cfg.patchName||'药膏';
+  document.getElementById('patch-status').textContent=tl.patch?'✅ 已贴':'点击打卡';
+  document.getElementById('patch-name-display').textContent=cfg.patchName||'药膏';
   document.getElementById('inject-item').classList.toggle('done',!!injects[wk]);
-  document.getElementById('inject-status').textContent = injects[wk]?'✅ 已打':'点击打卡';
-  const todayWeightEl = document.getElementById('today-weight-display');
-  if (tl.weight) {
-    todayWeightEl.textContent = tl.weight + ' 斤';
-    todayWeightEl.style.color = '#34c759';
-  } else {
-    todayWeightEl.textContent = '未记录';
-    todayWeightEl.style.color = '#c7c7cc';
-  }
+  document.getElementById('inject-status').textContent=injects[wk]?'✅ 已打':'点击打卡';
+  const el=document.getElementById('today-weight-display');
+  const lbl=(t===today())?'今日':formatDateCN(t);
+  if (tl.weight) { el.textContent=lbl+' '+tl.weight+' 斤 ✓'; el.style.color='#34c759'; }
+  else { el.textContent=lbl+'未记录'; el.style.color='#c7c7cc'; }
 }
 
 function renderWeightChart() {
-  const sortedDates = Object.keys(logs).filter(k=>logs[k].weight).sort();
-  if (!sortedDates.length) {
-    if (weightChart) { weightChart.destroy(); weightChart=null; }
-    return;
-  }
-  const recent = sortedDates.slice(-30);
-  const labels = recent.map(d=>formatDateCN(d));
-  const weights = recent.map(d=>logs[d].weight);
-  const ma = weights.map((_,i)=>{
-    const sl=weights.slice(Math.max(0,i-6),i+1);
-    return +(sl.reduce((a,b)=>a+b,0)/sl.length).toFixed(2);
-  });
-  const ctx = document.getElementById('weight-chart').getContext('2d');
+  const sortedDates=Object.keys(logs).filter(k=>logs[k].weight).sort();
+  if (!sortedDates.length) { if (weightChart){weightChart.destroy();weightChart=null;} return; }
+  const recent=sortedDates.slice(-30);
+  const labels=recent.map(d=>formatDateCN(d));
+  const weights=recent.map(d=>logs[d].weight);
+  const ma=weights.map((_,i)=>{ const sl=weights.slice(Math.max(0,i-6),i+1); return +(sl.reduce((a,b)=>a+b,0)/sl.length).toFixed(2); });
+  const ctx=document.getElementById('weight-chart').getContext('2d');
   if (weightChart) weightChart.destroy();
-  weightChart = new Chart(ctx,{
+  weightChart=new Chart(ctx,{
     type:'line',
-    data:{
-      labels,
-      datasets:[
-        { label:'每日体重', data:weights, borderColor:'#007aff', backgroundColor:'rgba(0,122,255,0.08)', borderWidth:2, pointRadius:4, pointBackgroundColor:'#007aff', tension:0.3, fill:true },
-        { label:'7天均线', data:ma, borderColor:'#ff9500', borderWidth:2, pointRadius:0, tension:0.4, fill:false, borderDash:[5,3] },
-        { label:'目标', data:Array(recent.length).fill(cfg.goalWeight), borderColor:'#34c759', borderWidth:1.5, pointRadius:0, fill:false, borderDash:[4,4] }
-      ]
-    },
-    options:{
-      responsive:true, maintainAspectRatio:false,
+    data:{ labels, datasets:[
+      {label:'每日体重',data:weights,borderColor:'#007aff',backgroundColor:'rgba(0,122,255,0.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#007aff',tension:0.3,fill:true},
+      {label:'7天均线',data:ma,borderColor:'#ff9500',borderWidth:2,pointRadius:0,tension:0.4,fill:false,borderDash:[5,3]},
+      {label:'目标',data:Array(recent.length).fill(cfg.goalWeight),borderColor:'#34c759',borderWidth:1.5,pointRadius:0,fill:false,borderDash:[4,4]}
+    ]},
+    options:{ responsive:true,maintainAspectRatio:false,
       interaction:{mode:'index',intersect:false},
-      plugins:{
-        legend:{display:true,position:'bottom',labels:{font:{size:11},padding:10,boxWidth:16}},
-        tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.parsed.y+' 斤'}}
-      },
-      scales:{
-        x:{grid:{display:false},ticks:{font:{size:11},maxRotation:0,maxTicksLimit:6}},
-        y:{ticks:{font:{size:11},callback:v=>v+'斤'},grid:{color:'rgba(0,0,0,0.04)'}}
-      }
+      plugins:{ legend:{display:true,position:'bottom',labels:{font:{size:11},padding:10,boxWidth:16}}, tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.parsed.y+' 斤'}} },
+      scales:{ x:{grid:{display:false},ticks:{font:{size:11},maxRotation:0,maxTicksLimit:6}}, y:{ticks:{font:{size:11},callback:v=>v+'斤'},grid:{color:'rgba(0,0,0,0.04)'}} }
     }
   });
 }
 
 function renderHeatmap() {
-  const days = getDaysBefore(28);
-  const t = today();
-  const container = document.getElementById('heatmap');
-  container.innerHTML='';
-  const firstDow = new Date(days[0]+'T00:00:00').getDay();
+  const days=getDaysBefore(28); const t=today();
+  const container=document.getElementById('heatmap'); container.innerHTML='';
+  const firstDow=new Date(days[0]+'T00:00:00').getDay();
   for(let i=0;i<firstDow;i++) container.appendChild(document.createElement('div'));
   days.forEach(d=>{
-    const cell=document.createElement('div');
-    cell.className='heatmap-cell';
+    const cell=document.createElement('div'); cell.className='heatmap-cell';
     const log=logs[d]||{};
     if(log.weight&&log.patch) cell.classList.add('has-both');
     else if(log.weight) cell.classList.add('has-weight');
@@ -796,208 +938,134 @@ function renderHeatmap() {
   });
 }
 
-let weekOffset = 0;
-
+let weekOffset=0;
 function getWeekDates(offset) {
-  const now = new Date();
-  const dow = now.getDay();
-  const monday = new Date(now);
-  monday.setDate(now.getDate() - (dow === 0 ? 6 : dow - 1) - offset * 7);
-  const days = [];
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(monday); d.setDate(monday.getDate() + i);
-    days.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
-  }
+  const now=new Date(); const dow=now.getDay();
+  const monday=new Date(now); monday.setDate(now.getDate()-(dow===0?6:dow-1)-offset*7);
+  const days=[];
+  for(let i=0;i<7;i++){ const d=new Date(monday); d.setDate(monday.getDate()+i); days.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')); }
   return days;
 }
 
 function renderWeeklySummary() {
-  const days = getWeekDates(weekOffset);
-  const mon = new Date(days[0]+'T00:00:00');
-  const sun = new Date(days[6]+'T00:00:00');
-  const fmt = d => (d.getMonth()+1)+'月'+d.getDate()+'日';
-  document.getElementById('week-nav-label').textContent =
-    fmt(mon) + ' – ' + fmt(sun) + (weekOffset===0?' （本周）':weekOffset===1?' （上周）':'');
-  const weightDays = days.filter(d => logs[d] && logs[d].weight);
-  const weights = weightDays.map(d => logs[d].weight);
-  const loggedCount = weightDays.length;
-  const patchCount = days.filter(d => logs[d] && logs[d].patch).length;
-  const wk = weekKey(new Date(days[3]+'T00:00:00'));
-  const injected = !!injects[wk];
-  let weightChange = null;
-  const lastThisWeek = weights.length ? weights[weights.length-1] : null;
-  const prevKey = Object.keys(logs).filter(k => logs[k].weight && k < days[0]).sort().reverse()[0];
-  const baseline = prevKey ? logs[prevKey].weight : (weights.length ? weights[0] : null);
-  if (lastThisWeek !== null && baseline !== null && (prevKey || weights.length >= 2)) {
-    weightChange = +(lastThisWeek - baseline).toFixed(1);
-  }
-  const changeStr = weightChange === null ? '—' : (weightChange > 0 ? '+'+weightChange : String(weightChange));
-  const changeClass = weightChange === null ? '' : weightChange < 0 ? 'highlight-green' : weightChange > 0 ? 'highlight-red' : '';
-  document.getElementById('week-stats').innerHTML = `
-    <div class="week-stat highlight-blue">
-      <div class="ws-val">${loggedCount}<span style="font-size:13px;font-weight:500"> / 7</span></div>
-      <div class="ws-label">体重打卡天数</div>
-    </div>
-    <div class="week-stat ${changeClass}">
-      <div class="ws-val">${changeStr}<span style="font-size:13px;font-weight:500">${weightChange!==null?' 斤':''}</span></div>
-      <div class="ws-label">本周体重变化</div>
-    </div>
-    <div class="week-stat ${patchCount===7?'highlight-green':''}">
-      <div class="ws-val">${patchCount}<span style="font-size:13px;font-weight:500"> / 7</span></div>
-      <div class="ws-label">药膏打卡天数</div>
-    </div>
-    <div class="week-stat ${injected?'highlight-green':''}" onclick="toggleInjectWeek('${wk}')" style="cursor:pointer;" title="点击切换打针状态">
-      <div class="ws-val">${injected?'✅':'—'}</div>
-      <div class="ws-label">打针 <span style="font-size:10px;opacity:0.6">（点击切换）</span></div>
-    </div>
-  `;
-  const noteEl = document.getElementById('week-note');
-  let note = '';
-  if (loggedCount === 0) note = '这周还没有记录，没关系，重新开始就好 💪';
-  else if (weightChange !== null && weightChange < -1) note = `这周减了 ${Math.abs(weightChange)} 斤，状态很好！继续保持 🎉`;
-  else if (weightChange !== null && weightChange > 1) note = '这周体重有点上升，别焦虑，调整一下饮食，下周会更好 🌱';
-  else if (loggedCount >= 5) note = '这周打卡很积极，坚持记录本身就是一种成功 ✨';
-  else note = '每天记录体重能帮你更快看清趋势，试试每天早上起来就记 ☀️';
-  if (note) { noteEl.textContent = note; noteEl.style.display = 'block'; }
-  else noteEl.style.display = 'none';
+  const days=getWeekDates(weekOffset);
+  const mon=new Date(days[0]+'T00:00:00'); const sun=new Date(days[6]+'T00:00:00');
+  const fmt=d=>(d.getMonth()+1)+'月'+d.getDate()+'日';
+  document.getElementById('week-nav-label').textContent=fmt(mon)+' – '+fmt(sun)+(weekOffset===0?' （本周）':weekOffset===1?' （上周）':'');
+  const weightDays=days.filter(d=>logs[d]&&logs[d].weight);
+  const weights=weightDays.map(d=>logs[d].weight);
+  const loggedCount=weightDays.length;
+  const patchCount=days.filter(d=>logs[d]&&logs[d].patch).length;
+  const wk=weekKey(new Date(days[3]+'T00:00:00'));
+  const injected=!!injects[wk];
+  let weightChange=null;
+  const lastThisWeek=weights.length?weights[weights.length-1]:null;
+  const prevKey=Object.keys(logs).filter(k=>logs[k].weight&&k<days[0]).sort().reverse()[0];
+  const baseline=prevKey?logs[prevKey].weight:(weights.length?weights[0]:null);
+  if (lastThisWeek!==null&&baseline!==null&&(prevKey||weights.length>=2)) weightChange=+(lastThisWeek-baseline).toFixed(1);
+  const changeStr=weightChange===null?'—':(weightChange>0?'+'+weightChange:String(weightChange));
+  const changeClass=weightChange===null?'':weightChange<0?'highlight-green':weightChange>0?'highlight-red':'';
+  document.getElementById('week-stats').innerHTML=`
+    <div class="week-stat highlight-blue"><div class="ws-val">${loggedCount}<span style="font-size:13px;font-weight:500"> / 7</span></div><div class="ws-label">体重打卡天数</div></div>
+    <div class="week-stat ${changeClass}"><div class="ws-val">${changeStr}<span style="font-size:13px;font-weight:500">${weightChange!==null?' 斤':''}</span></div><div class="ws-label">本周体重变化</div></div>
+    <div class="week-stat ${patchCount===7?'highlight-green':''}"><div class="ws-val">${patchCount}<span style="font-size:13px;font-weight:500"> / 7</span></div><div class="ws-label">药膏打卡天数</div></div>
+    <div class="week-stat ${injected?'highlight-green':''}" onclick="toggleInjectWeek('${wk}')" style="cursor:pointer;"><div class="ws-val">${injected?'✅':'—'}</div><div class="ws-label">打针 <span style="font-size:10px;opacity:0.6">（点击切换）</span></div></div>`;
+  const noteEl=document.getElementById('week-note');
+  let note='';
+  if (loggedCount===0) note='这周还没有记录，没关系，重新开始就好 💪';
+  else if (weightChange!==null&&weightChange<-1) note=`这周减了 ${Math.abs(weightChange)} 斤，状态很好！继续保持 🎉`;
+  else if (weightChange!==null&&weightChange>1) note='这周体重有点上升，别焦虑，调整一下饮食，下周会更好 🌱';
+  else if (loggedCount>=5) note='这周打卡很积极，坚持记录本身就是一种成功 ✨';
+  else note='每天记录体重能帮你更快看清趋势，试试每天早上起来就记 ☀️';
+  if (note){noteEl.textContent=note;noteEl.style.display='block';}else noteEl.style.display='none';
 }
 
-let editingDate = null;
-let collapsedMonths = new Set();
+let editingDate=null; let collapsedMonths=new Set();
 
 function renderHistory() {
-  const all = Object.keys(logs).filter(k=>logs[k].weight).sort().reverse();
-  const container = document.getElementById('log-list');
-  if (!all.length) { container.innerHTML='<div class="empty-state">还没有记录，去打第一个卡吧！</div>'; return; }
-  const allSorted = Object.keys(logs).filter(k=>logs[k].weight).sort();
-  const groups = {};
-  all.forEach(d => {
-    const dt = new Date(d+'T00:00:00');
-    const key = dt.getFullYear()+'年'+(dt.getMonth()+1)+'月';
-    if (!groups[key]) groups[key] = [];
-    groups[key].push(d);
-  });
-  let html = '';
-  Object.keys(groups).forEach(month => {
-    const days = groups[month];
-    const isCollapsed = collapsedMonths.has(month);
-    const safeMonth = month.replace(/[^0-9年月]/g,'');
-    html += `<div style="margin-bottom:12px">
-      <div onclick="toggleMonth('${safeMonth}')" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f9f9fb;border-radius:12px;cursor:pointer;user-select:none;">
-        <span style="font-weight:700;font-size:14px">${month}</span>
-        <span style="color:#6e6e73;font-size:13px">${days.length} 条 ${isCollapsed?'▸':'▾'}</span>
-      </div>`;
+  const all=Object.keys(logs).filter(k=>logs[k].weight).sort().reverse();
+  const container=document.getElementById('log-list');
+  if (!all.length){container.innerHTML='<div class="empty-state">还没有记录，去打第一个卡吧！</div>';return;}
+  const allSorted=Object.keys(logs).filter(k=>logs[k].weight).sort();
+  const groups={};
+  all.forEach(d=>{const dt=new Date(d+'T00:00:00');const key=dt.getFullYear()+'年'+(dt.getMonth()+1)+'月';if(!groups[key])groups[key]=[];groups[key].push(d);});
+  let html='';
+  Object.keys(groups).forEach(month=>{
+    const days=groups[month]; const isCollapsed=collapsedMonths.has(month);
+    const safeMonth=month.replace(/[^0-9年月]/g,'');
+    html+=`<div style="margin-bottom:12px"><div onclick="toggleMonth('${safeMonth}')" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f9f9fb;border-radius:12px;cursor:pointer;user-select:none;"><span style="font-weight:700;font-size:14px">${month}</span><span style="color:#6e6e73;font-size:13px">${days.length} 条 ${isCollapsed?'▸':'▾'}</span></div>`;
     if (!isCollapsed) {
-      html += `<table class="log-table" style="margin-top:4px"><thead><tr><th>日期</th><th>体重</th><th>变化</th><th>药膏</th><th>备注</th><th></th></tr></thead><tbody>`;
-      days.forEach(d => {
-        const log = logs[d];
-        if (d === editingDate) {
-          html+=`<tr class="log-edit-row">
-            <td>${formatDateCN(d)}</td>
-            <td><input type="number" id="edit-weight" value="${log.weight}" step="0.5" min="60" max="400" style="width:80px"></td>
-            <td>—</td>
-            <td style="text-align:center"><input type="checkbox" id="edit-patch" ${log.patch?'checked':''} style="width:16px;height:16px;cursor:pointer"></td>
-            <td><input type="text" id="edit-note" value="${log.note||''}" style="width:100px"></td>
-            <td>
-              <button class="save-btn" onclick="saveEdit('${d}')">保存</button>
-              <button class="cancel-btn" onclick="cancelEdit()">取消</button>
-            </td>
-          </tr>`;
+      html+=`<table class="log-table" style="margin-top:4px"><thead><tr><th>日期</th><th>体重</th><th>变化</th><th>药膏</th><th>备注</th><th></th></tr></thead><tbody>`;
+      days.forEach(d=>{
+        const log=logs[d];
+        if (d===editingDate){
+          html+=`<tr class="log-edit-row"><td>${formatDateCN(d)}</td><td><input type="number" id="edit-weight" value="${log.weight}" step="0.5" min="60" max="400" style="width:80px"></td><td>—</td><td style="text-align:center"><input type="checkbox" id="edit-patch" ${log.patch?'checked':''} style="width:16px;height:16px;cursor:pointer"></td><td><input type="text" id="edit-note" value="${log.note||''}" style="width:100px"></td><td><button class="save-btn" onclick="saveEdit('${d}')">保存</button><button class="cancel-btn" onclick="cancelEdit()">取消</button></td></tr>`;
           return;
         }
-        let delta='—';
-        const idx=allSorted.indexOf(d);
-        if(idx>0){
-          const diff=+(log.weight-logs[allSorted[idx-1]].weight).toFixed(1);
-          delta=`<span class="${diff>0?'delta-pos':'delta-neg'}">${diff>0?'+':''}${diff} 斤</span>`;
-        }
+        let delta='—'; const idx=allSorted.indexOf(d);
+        if(idx>0){const diff=+(log.weight-logs[allSorted[idx-1]].weight).toFixed(1);delta=`<span class="${diff>0?'delta-pos':'delta-neg'}">${diff>0?'+':''}${diff} 斤</span>`;}
         const pb=log.patch?`<span class="badge green">✅ 已贴</span>`:`<span class="badge gray">未贴</span>`;
-        html+=`<tr>
-          <td>${formatDateCN(d)}</td>
-          <td style="font-weight:700">${log.weight} 斤</td>
-          <td>${delta}</td><td>${pb}</td>
-          <td style="color:#6e6e73">${log.note||''}</td>
-          <td style="white-space:nowrap">
-            <button class="log-action-btn edit" onclick="startEdit('${d}')">改</button>
-            <button class="log-action-btn del" onclick="deleteLog('${d}')">删</button>
-          </td>
-        </tr>`;
+        html+=`<tr><td>${formatDateCN(d)}</td><td style="font-weight:700">${log.weight} 斤</td><td>${delta}</td><td>${pb}</td><td style="color:#6e6e73">${log.note||''}</td><td style="white-space:nowrap"><button class="log-action-btn edit" onclick="startEdit('${d}')">改</button><button class="log-action-btn del" onclick="deleteLog('${d}')">删</button></td></tr>`;
       });
-      html += '</tbody></table>';
+      html+='</tbody></table>';
     }
-    html += '</div>';
+    html+='</div>';
   });
-  container.innerHTML = html;
+  container.innerHTML=html;
 }
 
 function showMilestone(i) {
-  const m = milestones[i];
-  document.getElementById('ms-title').textContent = m.goalWeight + '斤 达标！';
-  const fmt = s => s ? formatDateCN(s) : '—';
-  const statItem = (label, val) =>
-    `<div style="background:#f9f9fb;border-radius:12px;padding:12px"><div style="font-size:18px;font-weight:800;color:#1d1d1f">${val}</div><div style="font-size:11px;color:#6e6e73;margin-top:3px">${label}</div></div>`;
-  document.getElementById('ms-stats').innerHTML =
-    statItem('初始体重', (m.startWeight||'—')+'斤') +
-    statItem('达标体重', (m.achievedWeight||m.goalWeight)+'斤') +
-    statItem('本阶段减重', '-'+(m.lostInPhase||'—')+'斤') +
-    statItem('用时', (m.daysSpent||'—')+'天') +
-    statItem('开始日期', fmt(m.startDate)) +
-    statItem('达标日期', fmt(m.achievedDate));
-  document.getElementById('ms-delete-btn').onclick = () => {
-    if (confirm('确定删除这个里程碑记录吗？')) {
-      milestones.splice(i, 1);
-      save();
-      document.getElementById('milestone-modal').classList.remove('open');
-      render();
-    }
+  const m=milestones[i];
+  document.getElementById('ms-title').textContent=m.goalWeight+'斤 达标！';
+  const fmt=s=>s?formatDateCN(s):'—';
+  const statItem=(label,val)=>`<div style="background:#f9f9fb;border-radius:12px;padding:12px"><div style="font-size:18px;font-weight:800;color:#1d1d1f">${val}</div><div style="font-size:11px;color:#6e6e73;margin-top:3px">${label}</div></div>`;
+  document.getElementById('ms-stats').innerHTML=
+    statItem('初始体重',(m.startWeight||'—')+'斤')+statItem('达标体重',(m.achievedWeight||m.goalWeight)+'斤')+
+    statItem('本阶段减重','-'+(m.lostInPhase||'—')+'斤')+statItem('用时',(m.daysSpent||'—')+'天')+
+    statItem('开始日期',fmt(m.startDate))+statItem('达标日期',fmt(m.achievedDate));
+  document.getElementById('ms-delete-btn').onclick=()=>{
+    if(confirm('确定删除这个里程碑记录吗？')){milestones.splice(i,1);save();document.getElementById('milestone-modal').classList.remove('open');render();}
   };
   document.getElementById('milestone-modal').classList.add('open');
 }
+document.addEventListener('click',e=>{if(e.target===document.getElementById('milestone-modal'))document.getElementById('milestone-modal').classList.remove('open');});
 
-document.addEventListener('click', e => {
-  if (e.target === document.getElementById('milestone-modal')) {
-    document.getElementById('milestone-modal').classList.remove('open');
-  }
-});
-
-function toggleMonth(month) {
-  if (collapsedMonths.has(month)) collapsedMonths.delete(month);
-  else collapsedMonths.add(month);
-  renderHistory();
+function toggleMonth(month){if(collapsedMonths.has(month))collapsedMonths.delete(month);else collapsedMonths.add(month);renderHistory();}
+function startEdit(d){editingDate=d;renderHistory();document.getElementById('edit-weight').focus();}
+function cancelEdit(){editingDate=null;renderHistory();}
+function saveEdit(d){
+  const w=parseFloat(document.getElementById('edit-weight').value);
+  if(!w||w<60){alert('请输入正确的体重');return;}
+  logs[d].weight=w; logs[d].patch=document.getElementById('edit-patch').checked; logs[d].note=document.getElementById('edit-note').value||'';
+  editingDate=null; save(); render();
 }
-function startEdit(d) { editingDate = d; renderHistory(); document.getElementById('edit-weight').focus(); }
-function cancelEdit() { editingDate = null; renderHistory(); }
-function saveEdit(d) {
-  const w = parseFloat(document.getElementById('edit-weight').value);
-  if (!w || w < 60) { alert('请输入正确的体重'); return; }
-  logs[d].weight = w;
-  logs[d].patch = document.getElementById('edit-patch').checked;
-  logs[d].note = document.getElementById('edit-note').value || '';
-  editingDate = null; save(); render();
-}
-function deleteLog(d) {
-  if (!confirm(`确定删除 ${formatDateCN(d)} 的记录吗？`)) return;
+function deleteLog(d){
+  if(!confirm(`确定删除 ${formatDateCN(d)} 的记录吗？`))return;
   delete logs[d].weight; delete logs[d].note;
-  if (!logs[d].patch && !Object.keys(logs[d]).length) delete logs[d];
+  if(!logs[d].patch&&!Object.keys(logs[d]).length) delete logs[d];
   save(); render();
 }
-function showApp() {
-  document.getElementById('setup-screen').style.display='none';
-  document.getElementById('app-screen').style.display='block';
-  render();
-}
+function showApp(){document.getElementById('setup-screen').style.display='none';document.getElementById('app-screen').style.display='block';render();}
+
 function init() {
   load();
-  // 兼容旧数据：如果没有 originalStartDate，从 phaseStartDate 或最早日志推算
+  setupAppIcon();
+  // 申请持久存储，降低被浏览器自动清理的概率
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
+  // 兼容旧数据：补上 originalStartDate
   if (cfg.startWeight && !cfg.originalStartDate) {
-    const sorted = Object.keys(logs).filter(k=>logs[k].weight).sort();
-    cfg.originalStartDate = cfg.phaseStartDate || (sorted.length ? sorted[0] : today());
+    const sorted=Object.keys(logs).filter(k=>logs[k].weight).sort();
+    cfg.originalStartDate = sorted.length ? sorted[0] : (cfg.phaseStartDate||today());
     save();
   }
-  document.getElementById('date-input').value = today();
-  document.getElementById('date-input').max = today();
+  document.getElementById('date-input').value=today();
+  document.getElementById('date-input').max=today();
   document.getElementById('date-input').addEventListener('change',()=>renderTodayChecks());
-  document.getElementById('settings-modal').addEventListener('click',function(e){ if(e.target===this) closeSettings(); });
+  ['settings-modal','bulk-modal','backup-modal','phase-modal'].forEach(id=>{
+    document.getElementById(id).addEventListener('click',function(e){
+      if(e.target===this) this.classList.remove('open');
+    });
+  });
   if(cfg.startWeight&&cfg.goalWeight) showApp();
 }
 init();
