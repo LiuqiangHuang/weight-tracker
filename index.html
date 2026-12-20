@@ -76,7 +76,6 @@
   .main-content > *, .chart-grid > *, .hero > *, .hero-stat, .week-stat, .check-item, .weight-field, .bmi-section { min-width: 0; max-width: 100%; }
   .hint-banner { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 13px; font-weight: 550; line-height: 1.6; position: relative; overflow-wrap: anywhere; }
   #install-hint { background: var(--lavender) !important; color: var(--accent-dark) !important; }
-  #backup-banner { background: #fcf5e8 !important; color: #785c2b !important; border-color: #f0e1c8; }
 
   .hero { background: linear-gradient(145deg,#f0eaf7 0%,#e8e1f2 100%); border: 1px solid #dfd5ec; border-radius: 24px; padding: 25px 26px; color: var(--ink); display: grid; grid-template-columns: 112px minmax(0,1fr); align-items: center; gap: 24px; }
   .hero-ring { position: relative; width: 110px; height: 110px; max-width: 100%; justify-self: center; }
@@ -273,6 +272,7 @@
 
   .cloud-open { display: block; width: 100%; text-align: center; margin-top: 10px; }
   .cloud-pill { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 8px 14px; font: inherit; font-size: 12px; color: var(--muted); text-align:left; min-height: 34px; cursor: pointer; align-self: flex-start; max-width: 100%; }
+  .cloud-pill.cloud-attention { background: #fcf5e8; color: #785c2b; border-color: #f0e1c8; font-weight: 650; }
   .cloud-panel { background: var(--soft); padding: 13px; border-radius: 12px; margin: 10px 0 14px; overflow-wrap: anywhere; }
   .cloud-panel p { margin: 5px 0; font-size: 13px; line-height: 1.55; color: var(--muted); }
   .cloud-stack { display: flex; flex-direction: column; gap: 8px; }
@@ -338,7 +338,6 @@
       <span onclick="dismissHint()" style="position:absolute;top:8px;right:12px;cursor:pointer;font-size:16px">✕</span>
     </div>
 
-    <div id="backup-banner" class="hint-banner" onclick="openBackup()" style="display:none;background:#fff8e1;color:#8a6d00;cursor:pointer">已超过 7 天未导出独立备份，点这里查看备份与恢复 →</div>
 
     <div class="hero">
       <div class="hero-ring">
@@ -845,7 +844,6 @@ function buildBackup() {
 }
 function markBackedUp() {
   localStorage.setItem('wl_lastBackup', today());
-  renderBackupBanner();
   updateLastBackupText();
 }
 function updateLastBackupText() {
@@ -918,14 +916,6 @@ function importBackupText() {
   if (!txt) { alert('请先粘贴备份文本'); return; }
   importBackupData(txt);
 }
-function renderBackupBanner() {
-  const el=document.getElementById('backup-banner');
-  const n=Object.keys(logs).filter(k=>logs[k].weight).length;
-  const last=localStorage.getItem('wl_lastBackup');
-  let stale=!last;
-  if (last) stale=Math.round((new Date(today()+'T00:00:00')-new Date(last+'T00:00:00'))/86400000)>=7;
-  el.style.display=(n>0&&stale)?'block':'none';
-}
 
 /* ========== 主屏幕 App 相关 ========== */
 function isStandalone() {
@@ -963,7 +953,7 @@ function setupAppIcon() {
 }
 
 let weightChart=null;
-function render() { renderHeader(); renderHero(); renderTodayChecks(); renderWeightChart(); renderHeatmap(); renderWeeklySummary(); renderHistory(); renderBackupBanner(); renderInstallHint(); }
+function render() { renderHeader(); renderHero(); renderTodayChecks(); renderWeightChart(); renderHeatmap(); renderWeeklySummary(); renderHistory(); renderInstallHint(); }
 
 function renderHeader() {
   const d=new Date();
@@ -1293,7 +1283,12 @@ function cloudSetStatus(status, detail='', choice=false) {
 function cloudRender() {
   const prefix='云端：';
   for (const id of ['cloud-summary','cloud-settings-label']) {
-    const el=cloudEl(id); if(el) el.textContent=prefix+cloudStatus;
+    const el=cloudEl(id);
+    if(el) {
+      const needsAttention = cloudStatus==='同步暂停' || cloudStatus==='需要确认同步';
+      el.textContent=prefix+cloudStatus+(id==='cloud-summary'&&needsAttention?' · 点击处理':'');
+      if(id==='cloud-summary') el.classList.toggle('cloud-attention',needsAttention);
+    }
   }
   cloudEl('cloud-status').textContent=cloudStatus;
   cloudEl('cloud-detail').textContent=cloudDetail;
